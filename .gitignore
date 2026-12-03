@@ -1,0 +1,17 @@
+*.zip
+*.dll
+*.log
+*.wav
+*.bak
+*.tmp
+*.cfg
+.env
+BepInEx/
+recovery/
+health.json
+recovery.json
+plans.json
+state.json
+chat-context.json
+phone-history.json
+pairing-token.txt

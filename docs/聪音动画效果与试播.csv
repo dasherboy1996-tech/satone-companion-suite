@@ -1,0 +1,242 @@
+﻿动画编号,原生名称,分组,接入情况,可直接说,AIChat情绪标签,书桌动作,视频动作触发,状态名或入口,资源片段,片段时长秒,可确认效果
+-1,NotChange,保留当前状态,哨兵值,,,,,,,,保留现状，无动作
+0,Base001,书桌基础姿势与表情,AIChat 标签候选,,Idle,,,HeroineBaseAnimation.Base001 / HeroineBaseAnimation.StoryBase_001.Base001,anim_story_base001_base,3.00,已匹配片段，具体姿势待试播确认
+1,Base001_Motion1_FrustrationRight,书桌基础姿势与表情,AIChat 标签候选,,Confused,,,HeroineBaseAnimation.StoryBase_001.Base001_Motion1_FrustrationRight,anim_story_base001_sub_frustration1_loop,2.67,已匹配片段，具体姿势待试播确认
+2,Base001_Motion2_FrustrationLeft,书桌基础姿势与表情,AIChat 标签候选,,Confused,,,HeroineBaseAnimation.StoryBase_001.Base001_Motion2_FrustrationLeft,anim_story_base001_sub_frustration2_loop,3.00,已匹配片段，具体姿势待试播确认
+3,Base001_Motion3_PressHands,书桌基础姿势与表情,AIChat 标签候选,,Shy / Nervous,,,HeroineBaseAnimation.StoryBase_001.Base001_Motion3_PressHands,anim_story_base001_sub_presshands_loop,2.50,已匹配片段，具体姿势待试播确认
+4,Base001_Motion4_Dropshoulders,书桌基础姿势与表情,AIChat 标签候选,,Sad,,,HeroineBaseAnimation.StoryBase_001.Base001_Motion4_Dropshoulders,anim_story_base001_sub_dropshoulders_loop,2.00,已匹配片段，具体姿势待试播确认
+5,Base001_Motion5_Shy,书桌基础姿势与表情,可点名请求 / AIChat 标签候选,害羞一下,Shy,,,HeroineBaseAnimation.StoryBase_001.Base001_Motion5_Shy,anim_story_base001_sub_shy_end,1.42,害羞反应
+6,Base001_Motion6_Jump,书桌基础姿势与表情,AIChat 标签候选,,Happy / Surprise,,,HeroineBaseAnimation.StoryBase_001.Base001_Motion6_Jump,anim_story_base001_sub_jump_loop,0.02,已匹配片段，具体姿势待试播确认
+7,Base001_Motion7_Confidence,书桌基础姿势与表情,AIChat 标签候选,,Happy / Excited,,,HeroineBaseAnimation.StoryBase_001.Base001_Motion7_Confidence,anim_story_base001_sub_confidence_loop,0.05,已匹配片段，具体姿势待试播确认
+8,Base001_Motion8_Thinking,书桌基础姿势与表情,可点名请求 / AIChat 标签候选 / 视频互动,做个思考动作,Think,,识别到明显画面变化,HeroineBaseAnimation.StoryBase_001.Base001_Motion8_Thinking,anim_story_base001_sub_thinking1_loop,0.05,思考姿势
+9,Base001_Motion9_Start_Thinking2,书桌基础姿势与表情,AIChat 标签候选,,Think,,,HeroineBaseAnimation.StoryBase_001.Base001_Motion9_Start_Thinking2,anim_story_base001_sub_deep_start,1.67,已匹配片段，具体姿势待试播确认
+10,Base001_Motion10_Start_Thinking3,书桌基础姿势与表情,AIChat 标签候选,,Think,,,HeroineBaseAnimation.StoryBase_001.Base001_Motion10_Start_Thinking3,anim_story_base001_sub_deep_loop,2.00,已匹配片段，具体姿势待试播确认
+11,Base001_Motion11_Start_Lookdown,书桌基础姿势与表情,仅核对到游戏枚举,,,,,HeroineBaseAnimation.StoryBase_001.Base001_Motion11_Start_Lookdown,anim_story_base001_sub_pattern1_start,1.50,已匹配片段，具体姿势待试播确认
+12,Base001_Motion12_Start_Nod,书桌基础姿势与表情,可点名请求 / AIChat 标签候选 / 视频互动,点点头,Agree / Understand,,识别到展示物品,HeroineBaseAnimation.StoryBase_001.Base001_Motion12_Start_Nod,anim_story_base001_sub_nod,2.17,点头
+13,Base001_Motion13_Start_ShakeHead,书桌基础姿势与表情,可点名请求 / AIChat 标签候选,摇摇头,Confused / Angry,,,HeroineBaseAnimation.StoryBase_001.Base001_Motion13_Start_ShakeHead,anim_story_base001_sub_shakehead,2.17,摇头
+14,Base001_Motion14_Start_LookPenguin,书桌基础姿势与表情,可点名请求 / AIChat 标签候选,看看企鹅,Curious,,,HeroineBaseAnimation.StoryBase_001.Base001_Motion14_Start_LookPenguin,anim_story_base001_sub_lookpenguin_start,1.50,看企鹅
+15,Base001_Motion15_Start_Introduce,书桌基础姿势与表情,AIChat 标签候选,,Greeting,,,HeroineBaseAnimation.StoryBase_001.Base001_Motion15_Start_Introduce,anim_story_base001_sub_introduce_start,1.50,已匹配片段，具体姿势待试播确认
+16,Base001_Motion16,书桌基础姿势与表情,仅核对到游戏枚举,,,,,HeroineBaseAnimation.StoryBase_001.Base001_Motion16,anim_story_base001_sub_12_1,4.33,已匹配片段，具体姿势待试播确认
+17,Base001_Motion17,书桌基础姿势与表情,仅核对到游戏枚举,,,,,HeroineBaseAnimation.StoryBase_001.Base001_Motion17,anim_story_base001_sub_125_1,4.50,已匹配片段，具体姿势待试播确认
+18,Base001_Motion18,书桌基础姿势与表情,仅核对到游戏枚举,,,,,HeroineBaseAnimation.StoryBase_001.Base001_Motion18,anim_story_base001_sub_20,4.33,已匹配片段，具体姿势待试播确认
+19,Base001_Motion19_Copycat,书桌基础姿势与表情,仅核对到游戏枚举,,,,,HeroineBaseAnimation.StoryBase_001.Base001_Motion19_Copycat,anim_story_base001_sub_copycat,1.00,已匹配片段，具体姿势待试播确认
+20,Base001_Motion20_Eieio,书桌基础姿势与表情,AIChat 标签候选,,Shy,,,HeroineBaseAnimation.StoryBase_001.Base001_Motion20_Eieio,anim_story_base001_sub_eieio,2.17,已匹配片段，具体姿势待试播确认
+21,Base001_Motion21_Distress,书桌基础姿势与表情,AIChat 标签候选,,Angry / Nervous,,,HeroineBaseAnimation.StoryBase_001.Base001_Motion21_Distress,anim_story_base001_sub_distress,2.00,已匹配片段，具体姿势待试播确认
+22,Base001_Motion22_Feellarge,书桌基础姿势与表情,仅核对到游戏枚举,,,,,HeroineBaseAnimation.StoryBase_001.Base001_Motion22_Feellarge,anim_wild_feellarge,1.60,已匹配片段，具体姿势待试播确认
+23,Base001_Motion23_Look_And_Regret,书桌基础姿势与表情,仅核对到游戏枚举,,,,,HeroineBaseAnimation.StoryBase_001.Base001_Motion23_Look_And_Regret,anim_story_base001_sub_look_and_regrect,14.00,已匹配片段，具体姿势待试播确认
+24,Base001_Motion24_Touch_Glasses,书桌基础姿势与表情,仅核对到游戏枚举,,,,,HeroineBaseAnimation.StoryBase_001.Base001_Motion24_Touch_Glasses,anim_story_base001_sub_touch_glasses_start,0.83,已匹配片段，具体姿势待试播确认
+25,Base001_Motion25_Tired_2,书桌基础姿势与表情,仅核对到游戏枚举,,,,,HeroineBaseAnimation.StoryBase_001.Base001_Motion25_Tired_2,anim_wild_tired2_start,6.08,已匹配片段，具体姿势待试播确认
+50,Wild001_Motion1_StretchFllBody,书桌偶发动作,AIChat 标签候选 / 原生书桌时机,,Relaxed,伸懒腰,,HeroineBaseAnimation.WildBase_001_Free.Wild001_Motion1_StretchFllBody,anim_wild_stretchfullbody,4.00,伸展
+51,Wild001_Motion2_StretchShoulder,书桌偶发动作,AIChat 标签候选 / 原生书桌时机,,Relaxed,活动肩膀,,HeroineBaseAnimation.WildBase_001_Free.Wild001_Motion2_StretchShoulder,anim_wild_stretchshoulder,4.00,伸展
+52,Wild001_Motion3_Tea,书桌偶发动作,AIChat 标签候选 / 原生书桌时机,,Relaxed,喝茶,,HeroineBaseAnimation.WildBase_001_Free.Wild001_Motion3_Tea,anim_wild_tea_base,7.33,已匹配片段，具体姿势待试播确认
+53,Wild001_Motion4_Guts,书桌偶发动作,AIChat 标签候选,,Excited,,,HeroineBaseAnimation.WildBase_001_Free.Wild001_Motion4_Guts,anim_wild_guts,2.17,已匹配片段，具体姿势待试播确认
+54,Wild001_Motion5_Wet,书桌偶发动作,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WildBase_001_Free.Wild001_Motion5_Wet,anim_wild_wet,3.00,已匹配片段，具体姿势待试播确认
+55,Wild001_Motion6_Banzai,书桌偶发动作,AIChat 标签候选,,Excited,,,HeroineBaseAnimation.WildBase_001_Free.Wild001_Motion6_Banzai,anim_wild_banzai,4.00,已匹配片段，具体姿势待试播确认
+56,Wild001_Motion7_Eieio,书桌偶发动作,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WildBase_001_Free.Wild001_Motion7_Eieio,anim_wild_eieio,3.33,已匹配片段，具体姿势待试播确认
+57,Wild001_Motion8_OpenWindow,书桌偶发动作,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WildBase_001_Free.Wild001_Motion8_OpenWindow,anim_wild_window,9.33,已匹配片段，具体姿势待试播确认
+58,Wild001_Motion9_CloseWindow,书桌偶发动作,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WildBase_001_Free.Wild001_Motion9_CloseWindow,anim_wild_window_close,9.33,已匹配片段，具体姿势待试播确认
+59,Wild001_Motion10_Breath,书桌偶发动作,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WildBase_001_Free.Wild001_Motion10_Breath,anim_wild_breath,6.00,已匹配片段，具体姿势待试播确认
+60,Wild001_Motion11_Guts_2,书桌偶发动作,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WildBase_001_Free.Wild001_Motion11_Guts_2,anim_wild_guts_2,2.17,已匹配片段，具体姿势待试播确认
+61,Wild001_Motion12_Good,书桌偶发动作,AIChat 标签候选,,Excited,,,HeroineBaseAnimation.WildBase_001_Free.Wild001_Motion12_Good,anim_wild_good,3.50,已匹配片段，具体姿势待试播确认
+62,Wild001_Motion13_Fidget,书桌偶发动作,AIChat 标签候选,,Nervous,,,HeroineBaseAnimation.WildBase_001_Free.Wild001_Motion13_Fidget,anim_wild_fidget,4.50,已匹配片段，具体姿势待试播确认
+63,Wild001_Motion14_Arm,书桌偶发动作,AIChat 标签候选,,Nervous,,,HeroineBaseAnimation.WildBase_001_Free.Wild001_Motion14_Arm,anim_wild_stretch_1,6.00,伸展
+64,Wild001_Motion15_Tired,书桌偶发动作,AIChat 标签候选,,Tired,,,HeroineBaseAnimation.WildBase_001_Free.Wild001_Motion15_Tired,anim_wild_tired,7.00,已匹配片段，具体姿势待试播确认
+65,Wild001_Motion16_CompleteTask,书桌偶发动作,AIChat 标签候选,,Excited,,,HeroineBaseAnimation.WildBase_001_Free.Wild001_Motion16_CompleteTask,anim_wild_completetask,5.67,已匹配片段，具体姿势待试播确认
+66,Wild001_Motion17_DeepBreath,书桌偶发动作,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WildBase_001_Free.Wild001_Motion17_DeepBreath,anim_wild_deep_breath,5.00,已匹配片段，具体姿势待试播确认
+67,Wild001_Motion18_Tired_2,书桌偶发动作,AIChat 标签候选,,Tired,,,HeroineBaseAnimation.WildBase_001_Free.Wild001_Motion18_Tired_2,anim_wild_tired2_start,6.08,已匹配片段，具体姿势待试播确认
+68,Wild001_Motion19_Gymnastics,书桌偶发动作,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WildBase_001_Free.Wild001_Motion19_Gymnastics,anim_wild_gymnastics,5.67,已匹配片段，具体姿势待试播确认
+69,Wild001_Motion20_Stretch_2,书桌偶发动作,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WildBase_001_Free.Wild001_Motion20_Stretch_2,anim_wild_stretch_2,8.67,伸展
+70,Wild001_Motion21_DryEye,书桌偶发动作,AIChat 标签候选,,Tired,,,HeroineBaseAnimation.WildBase_001_Free.Wild001_Motion21_DryEye,anim_break_dryeye_start,2.03,已匹配片段，具体姿势待试播确认
+71,Wild001_Motion22_Guts_3,书桌偶发动作,AIChat 标签候选,,Excited,,,HeroineBaseAnimation.WildBase_001_Free.Wild001_Motion22_Guts_3,anim_wild_guts_3,4.67,已匹配片段，具体姿势待试播确认
+72,Wild001_Motion23_Yawn_1,书桌偶发动作,AIChat 标签候选,,Tired / Sleepy,,,HeroineBaseAnimation.WildBase_001_Free.anim_break_yawn_1_start,anim_break_yawn_1_start,2.33,打哈欠
+73,Wild001_Motion24_Yawn_2,书桌偶发动作,AIChat 标签候选,,Tired / Sleepy,,,HeroineBaseAnimation.WildBase_001_Free.anim_break_yawn_2_start,anim_break_yawn_2_start,4.00,打哈欠
+74,Wild001_Motion25_Memorie,书桌偶发动作,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WildBase_001_Free.Wild001_Motion25_Memorie,anim_wild_memorie,13.33,已匹配片段，具体姿势待试播确认
+100,Wild002_FromPcToBook,书桌工作转换,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WildBase_002_ChangeDesk.Wild002_FromPcToBook,anim_wild_layout_bookfrompc,5.00,已匹配片段，具体姿势待试播确认
+101,Wild002_FromReportToBook,书桌工作转换,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WildBase_002_ChangeDesk.Wild002_FromReportToBook,anim_wild_layout_bookfromreport,5.67,已匹配片段，具体姿势待试播确认
+102,Wild002_FromBookToPc,书桌工作转换,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WildBase_002_ChangeDesk.Wild002_FromBookToPc,anim_wild_layout_pcfrombook,4.33,已匹配片段，具体姿势待试播确认
+103,Wild002_FromReportToPc,书桌工作转换,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WildBase_002_ChangeDesk.Wild002_FromReportToPc,anim_wild_layout_pcfromreport,4.67,已匹配片段，具体姿势待试播确认
+104,Wild002_FromBookToReport,书桌工作转换,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WildBase_002_ChangeDesk.Wild002_FromBookToReport,anim_wild_layout_reportfrombook,5.33,已匹配片段，具体姿势待试播确认
+105,Wild002_FromPcToReport,书桌工作转换,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WildBase_002_ChangeDesk.Wild002_FromPcToReport,anim_wild_layout_reportfrompc,4.67,已匹配片段，具体姿势待试播确认
+150,Wild003_LeaveChair_Normal,离座与返座,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WildBase_003_LeaveChair.anim_wild_leavechair_normal_go,anim_wild_leavechair_normal_go,6.33,离座阶段
+151,Wild003_LeaveChair_Sofa,离座与返座,仅核对到游戏枚举,,,,,,,,未匹配到片段，使用原生状态试播核对
+152,Wild003_LeaveChair_Sofa_Thinking,离座与返座,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WildBase_003_LeaveChair.anim_wild_leavechair_sofa_deepthink_start,anim_wild_leavechair_sofa_deepthink_start,3.00,思考姿势、离座阶段
+153,Wild003_LeaveChair_Sofa_Look_Outside,离座与返座,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WildBase_003_LeaveChair.anim_wild_leavechair_sofa_lookoutside_start,anim_wild_leavechair_sofa_lookoutside_start,3.00,离座阶段
+154,Wild003_LeaveChair_Sofa_Control_Headphone,离座与返座,仅核对到游戏枚举,,,,,,,,未匹配到片段，使用原生状态试播核对
+160,Wild003_LeaveChair_Cup,离座与返座,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WildBase_003_LeaveChair.anim_wild_leavechair_cup_go,anim_wild_leavechair_cup_go,7.30,离座阶段
+170,Wild003_LeaveChair_Cupcake_Comeback,离座与返座,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WildBase_003_LeaveChair.Wild003_LeaveChair_Cupcake_Comeback,anim_wild_leavechair_cupcake_comeback_start,6.57,离座阶段
+171,Wild003_LeaveChair_Cupcake_Comeback_Loop,离座与返座,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WildBase_003_LeaveChair.Wild003_LeaveChair_Cupcake_Comeback_Loop,anim_wild_leavechair_cupcake_comeback_camera_loop,2.03,离座阶段
+180,Wild003_LeaveChair_Cookie_Comeback,离座与返座,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WildBase_003_LeaveChair.Wild003_LeaveChair_Cookie_Comeback,anim_wild_leavechair_cookie_comeback_start,6.57,离座阶段
+181,Wild003_LeaveChair_Cookie_Comeback_Loop,离座与返座,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WildBase_003_LeaveChair.Wild003_LeaveChair_Cookie_Comeback_Loop,anim_wild_leavechair_cookie_comeback_camera_loop,2.03,离座阶段
+190,Wild003_LeaveChair_BreadA_Comeback,离座与返座,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WildBase_003_LeaveChair.Wild003_LeaveChair_BreadA_Comeback,anim_wild_leavechair_bread_A_comeback_start,6.60,离座阶段
+191,Wild003_LeaveChair_BreadA_Comeback_Loop,离座与返座,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WildBase_003_LeaveChair.Wild003_LeaveChair_BreadA_Comeback_Loop,anim_wild_leavechair_bread_A_comeback_camera_loop,2.00,离座阶段
+195,Wild003_LeaveChair_BreadB_Comeback,离座与返座,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WildBase_003_LeaveChair.Wild003_LeaveChair_BreadB_Comeback,anim_wild_leavechair_bread_B_comeback_start,6.60,离座阶段
+196,Wild003_LeaveChair_BreadB_Comeback_Loop,离座与返座,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WildBase_003_LeaveChair.Wild003_LeaveChair_BreadB_Comeback_Loop,anim_wild_leavechair_bread_B_comeback_camera_loop,2.00,离座阶段
+200,WorkBase001,工作,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WorkBase_001_PC.WorkBase001,anim_work_pc_base_loop,10.00,已匹配片段，具体姿势待试播确认
+201,WorkBase001_Stop,工作,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WorkBase_001_PC.WorkBase001_Stop,anim_work_pc_sub_stop_loop,2.83,已匹配片段，具体姿势待试播确认
+202,WorkBase001_Thinking,工作,AIChat 标签候选,,Think,,,HeroineBaseAnimation.WorkBase_001_PC.WorkBase001_Thinking,anim_work_pc_sub_thinking_loop,1.67,思考姿势
+203,WorkBase001_DrinkTea,工作,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WorkBase_001_PC.anim_work_pc_base_loop2_start,anim_work_pc_base_loop2_start,2.33,已匹配片段，具体姿势待试播确认
+204,WorkBase001_Break,工作,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WorkBase_001_PC.anim_break_movie_base_start,anim_break_movie_base_start,1.17,已匹配片段，具体姿势待试播确认
+205,WorkBase001_Break2,工作,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WorkBase_001_PC.anim_wild_wet,anim_wild_wet,3.00,已匹配片段，具体姿势待试播确认
+250,WorkBase002,工作,AIChat 标签候选,,Idle,,,HeroineBaseAnimation.WorkBase_002_BookAndPC.WorkBase002,anim_work_book_base_loop,10.00,已匹配片段，具体姿势待试播确认
+251,WorkBase002_KeyType,工作,AIChat 标签候选,,Working,,,HeroineBaseAnimation.WorkBase_002_BookAndPC.WorkBase002_KeyType,anim_work_book_sub_keytype_loop,4.00,已匹配片段，具体姿势待试播确认
+252,WorkBase002_Thinking,工作,AIChat 标签候选,,Think,,,HeroineBaseAnimation.WorkBase_002_BookAndPC.WorkBase002_Thinking,anim_work_book_sub_thinking_loop,2.67,思考姿势
+253,WorkBase002_PageFlip,工作,AIChat 标签候选,,Working,,,HeroineBaseAnimation.WorkBase_002_BookAndPC.WorkBase002_PageFlip,anim_work_book_sub_pageflip,2.67,翻页
+254,WorkBase002_Loop2,工作,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WorkBase_002_BookAndPC.anim_work_book_base_loop2_start,anim_work_book_base_loop2_start,2.67,已匹配片段，具体姿势待试播确认
+255,WorkBase002_Loop2_PageFlip,工作,AIChat 标签候选,,Working,,,,,,未匹配到片段，使用原生状态试播核对
+256,WorkBase002_DrinkTea,工作,AIChat 标签候选,,Relaxed,,,,,,未匹配到片段，使用原生状态试播核对
+300,WorkBase003,工作,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WorkBase_003_Report.WorkBase003,anim_work_report_base_loop,10.67,已匹配片段，具体姿势待试播确认
+301,WorkBase003_SmallThinking,工作,AIChat 标签候选,,Think,,,HeroineBaseAnimation.WorkBase_003_Report.WorkBase003_SmallThinking,anim_work_report_sub_stop_loop,2.83,已匹配片段，具体姿势待试播确认
+302,WorkBase003_BigThinking,工作,AIChat 标签候选,,Think,,,HeroineBaseAnimation.WorkBase_003_Report.WorkBase003_BigThinking,anim_work_report_sub_thinking_loop,2.33,思考姿势
+303,WorkBase003_Loop2,工作,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WorkBase_003_Report.anim_work_report_base_loop2_start,anim_work_report_base_loop2_start,4.33,已匹配片段，具体姿势待试播确认
+304,WorkBase003_DrinkTea,工作,仅核对到游戏枚举,,,,,,,,未匹配到片段，使用原生状态试播核对
+305,WorkBase003_BrushAwayTrash,工作,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WorkBase_003_Report.WorkBase003_BrushAwayTrash,anim_work_report_base_loop3,4.17,已匹配片段，具体姿势待试播确认
+400,GameStart_Start,流程与口型,仅核对到游戏枚举,,,,,HeroineBaseAnimation.GameStart_Start,anim_start_v3_full,3.98,已匹配片段，具体姿势待试播确认
+401,GameStart_End,流程与口型,仅核对到游戏枚举,,,,,HeroineBaseAnimation.GameStart_End,Bulbul_Chara_Rig_Motion_start_v3,2.12,已匹配片段，具体姿势待试播确认
+402,Desk_Click_Normal_Reaction,流程与口型,仅核对到游戏枚举,,,,,,,,未匹配到片段，使用原生状态试播核对
+403,Desk_Click_Work_Reaction,流程与口型,仅核对到游戏枚举,,,,,,,,未匹配到片段，使用原生状态试播核对
+404,Desk_Click_Rest_Reaction,流程与口型,仅核对到游戏枚举,,,,,,,,未匹配到片段，使用原生状态试播核对
+405,Enable_Talk,流程与口型,原生口型开关,,,,,,,,口型开关，非独立全身动画
+600,BreakBase001,休息,仅核对到游戏枚举,,,,,HeroineBaseAnimation.BreakBase_001_Movie.BreakBase001,anim_break_movie_base_loop,17.83,已匹配片段，具体姿势待试播确认
+601,BreakBase001_Laugh,休息,AIChat 标签候选,,Fun,,,HeroineBaseAnimation.BreakBase_001_Movie.BreakBase001_Laugh,anim_break_movie_sub_laugh_loop,2.50,笑
+602,BreakBase001_Suspenseful,休息,AIChat 标签候选,,Nervous,,,HeroineBaseAnimation.BreakBase_001_Movie.BreakBase001_Suspenseful,anim_break_movie_sub_suspense_loop,1.50,已匹配片段，具体姿势待试播确认
+603,BreakBase001_OutTrash,休息,仅核对到游戏枚举,,,,,HeroineBaseAnimation.BreakBase_001_Movie.BreakBase001_OutTrash,anim_break_movie_sub_trash,5.67,已匹配片段，具体姿势待试播确认
+604,BreakBase001_Loop2,休息,仅核对到游戏枚举,,,,,HeroineBaseAnimation.BreakBase_001_Movie.anim_break_movie_base_loop2_start,anim_break_movie_base_loop2_start,1.00,已匹配片段，具体姿势待试播确认
+650,BreakBase002,休息,仅核对到游戏枚举,,,,,HeroineBaseAnimation.BreakBase_002_ReadBook.BreakBase002,anim_break_novel_base_loop,5.00,已匹配片段，具体姿势待试播确认
+651,BreakBase002_NextPage,休息,仅核对到游戏枚举,,,,,HeroineBaseAnimation.BreakBase_002_ReadBook.BreakBase002_NextPage,anim_break_novel_sub_pageflip_next,0.83,翻页
+652,BreakBase002_PreviousPage,休息,仅核对到游戏枚举,,,,,HeroineBaseAnimation.BreakBase_002_ReadBook.BreakBase002_PreviousPage,anim_break_novel_sub_pageflip_back,0.67,翻页
+653,BreakBase002_Interest,休息,AIChat 标签候选,,Curious,,,HeroineBaseAnimation.BreakBase_002_ReadBook.BreakBase002_Interest,anim_break_novel_sub_action_loop,1.50,已匹配片段，具体姿势待试播确认
+700,BreakBase003_ListenMusicLow,休息,仅核对到游戏枚举,,,,,HeroineBaseAnimation.BreakBase_003_ListenMusic.BreakBase003_ListenMusicLow,anim_break_music_low_loop,5.00,已匹配片段，具体姿势待试播确认
+701,BreakBase003_ListenMusicHigh,休息,仅核对到游戏枚举,,,,,HeroineBaseAnimation.BreakBase_003_ListenMusic.BreakBase003_ListenMusicHigh,anim_break_music_loop_high,2.67,已匹配片段，具体姿势待试播确认
+750,BreakBase004,休息,仅核对到游戏枚举,,,,,HeroineBaseAnimation.BreakBase_004_Tea.BreakBase004,anim_break_tea_base_loop,9.00,已匹配片段，具体姿势待试播确认
+751,BreakBase004_DrinkTea,休息,AIChat 标签候选,,Relaxed,,,HeroineBaseAnimation.BreakBase_004_Tea.BreakBase004_DrinkTea,anim_break_tea_sub_drink_loop,1.17,饮用或拿杯
+752,BreakBase004_Stretch,休息,AIChat 标签候选,,Relaxed,,,HeroineBaseAnimation.BreakBase_004_Tea.BreakBase004_Stretch,anim_break_tea_sub_unique001_loop,1.67,已匹配片段，具体姿势待试播确认
+753,BreakBase004_DrinkHot,休息,AIChat 标签候选,,Relaxed,,,HeroineBaseAnimation.BreakBase_004_Tea.BreakBase004_DrinkHot,anim_break_tea_sub_drink_loop,1.17,饮用或拿杯
+754,BreakBase004_UseCoffeeMaker,休息,仅核对到游戏枚举,,,,,HeroineBaseAnimation.BreakBase_004_Tea.anim_break_tea_sub_maker_start,anim_break_tea_sub_maker_start,8.67,已匹配片段，具体姿势待试播确认
+755,BreakBase004_CoolingDrinkTea,休息,AIChat 标签候选,,Relaxed,,,HeroineBaseAnimation.BreakBase_004_Tea.BreakBase004_CoolingDrinkTea,anim_break_tea_sub,8.67,已匹配片段，具体姿势待试播确认
+800,BreakBase005,休息,仅核对到游戏枚举,,,,,,,,未匹配到片段，使用原生状态试播核对
+801,BreakBase005_Sleep,休息,AIChat 标签候选,,Sleepy,,,HeroineBaseAnimation.BreakBase_005_Sleep.anim_break_sleep_sub_fall_start,anim_break_sleep_sub_fall_start,2.83,睡眠姿势
+802,BreakBase005_GetUpSlowly,休息,AIChat 标签候选,,Sleepy,,,,,,未匹配到片段，使用原生状态试播核对
+803,BreakBase005_JumpUp,休息,AIChat 标签候选,,Surprise,,,HeroineBaseAnimation.BreakBase_005_Sleep.jumpwakeup_start,anim_break_sleep_sub_wakeup_start,2.17,睡眠姿势
+804,BreakBase005_JumpUp_End,休息,仅核对到游戏枚举,,,,,HeroineBaseAnimation.BreakBase_005_Sleep.BreakBase005_JumpUp_End,anim_wild_stretchshoulder,4.00,伸展
+850,BreakBase006,休息,仅核对到游戏枚举,,,,,HeroineBaseAnimation.BreakBase_006_Forward.BreakBase006,anim_break_forward_base_loop,6.00,已匹配片段，具体姿势待试播确认
+851,BreakBase006_Interest,休息,AIChat 标签候选,,Curious,,,HeroineBaseAnimation.BreakBase_006_Forward.BreakBase006_Interest,anim_break_forward_sub_interest (1),3.00,已匹配片段，具体姿势待试播确认
+852,BreakBase006_Keyboard,休息,AIChat 标签候选,,Working,,,HeroineBaseAnimation.BreakBase_006_Forward.BreakBase006_Keyboard,anim_break_forward_sub_keyboard,3.33,键盘动作
+853,BreakBase006_PlayPenLoop,休息,AIChat 标签候选,,Working,,,HeroineBaseAnimation.BreakBase_006_Forward.BreakBase006_PlayPenLoop,anim_break_playingwithapen_loop,1.47,已匹配片段，具体姿势待试播确认
+854,BreakBase006_DropPen,休息,仅核对到游戏枚举,,,,,HeroineBaseAnimation.BreakBase_006_Forward.BreakBase006_DropPen,anim_break_playingwithapen_drop,7.73,已匹配片段，具体姿势待试播确认
+1000,Story_SubBase001,剧情,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Story_SubBase_001.Story_SubBase001,anim_story_subbase001_base_loop,2.67,已匹配片段，具体姿势待试播确认
+1001,Story_SubBase001_Joy,剧情,AIChat 标签候选,,Happy,,,HeroineBaseAnimation.Story_SubBase_001.Story_SubBase001_Joy,anim_story_subbase001_sub_joy,1.50,高兴反应
+1002,Story_SubBase001_Sad,剧情,AIChat 标签候选,,Sad,,,HeroineBaseAnimation.Story_SubBase_001.Story_SubBase001_Sad,anim_story_subbase001_sub_sad,1.90,低落反应
+1003,Story_SubBase001_Fun,剧情,AIChat 标签候选,,Fun / Surprise,,,HeroineBaseAnimation.Story_SubBase_001.Story_SubBase001_Fun,anim_story_subbase001_sub_fun,2.00,已匹配片段，具体姿势待试播确认
+1004,Story_SubBase001_Guts,剧情,AIChat 标签候选,,Happy,,,HeroineBaseAnimation.Story_SubBase_001.Story_SubBase001_Guts,anim_story_subbase001_sub_guts,2.83,已匹配片段，具体姿势待试播确认
+1100,Story_SubBase002,剧情,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Story_SubBase_002.Story_SubBase002,anim_story_subbase_002_base_loop,3.00,已匹配片段，具体姿势待试播确认
+1101,Story_SubBase002_Joy,剧情,AIChat 标签候选,,Happy,,,HeroineBaseAnimation.Story_SubBase_002.Story_SubBase002_Joy,anim_story_subbase002_sub_joy,2.00,高兴反应
+1102,Story_SubBase002_Sad,剧情,AIChat 标签候选,,Sad,,,HeroineBaseAnimation.Story_SubBase_002.Story_SubBase002_Sad,anim_story_subbase002_sub_sad,2.00,低落反应
+1103,Story_SubBase002_Fun,剧情,AIChat 标签候选,,Fun,,,HeroineBaseAnimation.Story_SubBase_002.Story_SubBase002_Fun,anim_story_subbase002_sub_fun,2.67,已匹配片段，具体姿势待试播确认
+1200,Story_SubBase003,剧情,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Story_SubBase_003.Story_SubBase003,anim_story_subbase003_base_loop,1.50,已匹配片段，具体姿势待试播确认
+1201,Story_SubBase003_Sad,剧情,AIChat 标签候选,,Sad,,,HeroineBaseAnimation.Story_SubBase_003.Story_SubBase003_Sad,anim_story_subbase003sub_sad,1.67,低落反应
+1202,Story_SubBase003_Fun,剧情,AIChat 标签候选,,Fun,,,HeroineBaseAnimation.Story_SubBase_003.Story_SubBase003_Fun,anim_story_subbase003_sub_fun,2.17,已匹配片段，具体姿势待试播确认
+1300,Story_SubBase004,剧情,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Story_SubBase_004.Story_SubBase004,anim_story_base001_sub_thinking1_loop,0.05,思考姿势
+1301,Story_SubBase004_Agree,剧情,AIChat 标签候选,,Agree / Understand,,,HeroineBaseAnimation.Story_SubBase_004.Story_SubBase004_Agree,anim_story_base001_sub_thinking1_sub_agree,1.75,思考姿势
+1302,Story_SubBase004_Frustration,剧情,AIChat 标签候选,,Confused / Angry,,,HeroineBaseAnimation.Story_SubBase_004.Story_SubBase004_Frustration,anim_story_base001_sub_thinking1_sub_frustration,2.50,思考姿势
+1400,Story_SubBase005,剧情,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Story_SubBase_005.Story_SubBase005,anim_story_base001_sub_27_2,5.00,已匹配片段，具体姿势待试播确认
+1401,Story_SubBase005_LookDown,剧情,AIChat 标签候选,,Sad,,,HeroineBaseAnimation.Story_SubBase_005.Story_SubBase005_LookDown,anim_story_base001_sub_27_3_start,0.92,已匹配片段，具体姿势待试播确认
+1402,Story_SubBase005_Nod,剧情,AIChat 标签候选,,Agree / Understand,,,HeroineBaseAnimation.Story_SubBase_005.Story_SubBase005_Nod,anim_story_base001_sub_27_4,3.00,已匹配片段，具体姿势待试播确认
+1403,Story_SubBase005_Denial,剧情,AIChat 标签候选,,Angry,,,HeroineBaseAnimation.Story_SubBase_005.Story_SubBase005_Denial,anim_story_base001_sub_27_5,3.00,已匹配片段，具体姿势待试播确认
+1404,Story_SubBase005_SpeakBlur,剧情,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Story_SubBase_005.Story_SubBase005_SpeakBlur,anim_story_base001_sub_27_6,1.67,已匹配片段，具体姿势待试播确认
+1405,Story_SubBase005_StartClimax,剧情,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Story_SubBase_005.Story_SubBase005_StartClimax,anim_story_base001_sub_27_7,2.00,已匹配片段，具体姿势待试播确认
+1406,Story_SubBase005_Climax_1,剧情,AIChat 标签候选,,Excited,,,HeroineBaseAnimation.Story_SubBase_005.Story_SubBase005_Climax_1,anim_story_base001_sub_27_8,2.00,已匹配片段，具体姿势待试播确认
+1407,Story_SubBase005_Climax_2,剧情,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Story_SubBase_005.Story_SubBase005_Climax_2,anim_story_base001_sub_27_8_end,1.00,已匹配片段，具体姿势待试播确认
+1500,Story_SubBase006,剧情,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Story_SubBase_006.Story_SubBase006,anim_story_base001_sub_28_0,4.00,已匹配片段，具体姿势待试播确认
+1501,Story_SubBase006_001,剧情,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Story_SubBase_006.Story_SubBase006_001,anim_story_base001_sub_28_3,1.00,已匹配片段，具体姿势待试播确认
+1502,Story_SubBase006_002,剧情,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Story_SubBase_006.Story_SubBase006_002,anim_story_base001_sub_28_4,1.17,已匹配片段，具体姿势待试播确认
+1503,Story_SubBase006_003,剧情,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Story_SubBase_006.Story_SubBase006_003,anim_story_base001_sub_28_5,1.00,已匹配片段，具体姿势待试播确认
+1600,Story_SubBase007,剧情,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Story_SubBase_007.Story_SubBase007,anim_story_base001_sub_openbook_startloop,5.00,已匹配片段，具体姿势待试播确认
+1601,Story_SubBase007_001,剧情,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Story_SubBase_007.Story_SubBase007_001,anim_story_base001_sub_openbook_loopchange1,2.67,已匹配片段，具体姿势待试播确认
+1602,Story_SubBase007_002,剧情,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Story_SubBase_007.Story_SubBase007_002,anim_story_base001_sub_openbook_loopchange2,0.83,已匹配片段，具体姿势待试播确认
+1603,Story_SubBase007_003,剧情,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Story_SubBase_007.Story_SubBase007_003,anim_story_base001_sub_openbook_end,3.50,已匹配片段，具体姿势待试播确认
+1701,Story_SubBase008_01_001,剧情,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Story_SubBase_008.Story_SubBase008_01_001,anim_story_base001_sub_magicalprincess_1_start,5.33,已匹配片段，具体姿势待试播确认
+1702,Story_SubBase008_01_002,剧情,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Story_SubBase_008.anim_story_base001_sub_magicalprincess_2_start,anim_story_base001_sub_magicalprincess_2_start,1.87,已匹配片段，具体姿势待试播确认
+1703,Story_SubBase008_01_003,剧情,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Story_SubBase_008.anim_story_base001_sub_magicalprincess_2_middle,anim_story_base001_sub_magicalprincess_2_middle,2.00,已匹配片段，具体姿势待试播确认
+1704,Story_SubBase008_01_004,剧情,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Story_SubBase_008.anim_story_base001_sub_magicalprincess_2_end,anim_story_base001_sub_magicalprincess_2_end,1.67,已匹配片段，具体姿势待试播确认
+1721,Story_SubBase008_02_001,剧情,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Story_SubBase_008.anim_story_base002_sub_magicalprincess_start,anim_story_base002_sub_magicalprincess_start,6.60,已匹配片段，具体姿势待试播确认
+1722,Story_SubBase008_02_002,剧情,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Story_SubBase_008.anim_story_base002_sub_magicalprincess_look_end,anim_story_base002_sub_magicalprincess_look_end,2.17,已匹配片段，具体姿势待试播确认
+1723,Story_SubBase008_02_003,剧情,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Story_SubBase_008.anim_story_base002_sub_magicalprincess_eat_1_start,anim_story_base002_sub_magicalprincess_eat_1_start,2.77,已匹配片段，具体姿势待试播确认
+1724,Story_SubBase008_02_004,剧情,仅核对到游戏枚举,,,,,,,,未匹配到片段，使用原生状态试播核对
+1725,Story_SubBase008_02_005,剧情,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Story_SubBase_008.anim_story_base002_sub_magicalprincess_thinking_start 0,anim_story_base002_sub_magicalprincess_thinking_start,1.23,思考姿势
+1726,Story_SubBase008_02_006,剧情,仅核对到游戏枚举,,,,,,,,未匹配到片段，使用原生状态试播核对
+1727,Story_SubBase008_02_007,剧情,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Story_SubBase_008.anim_story_base002_sub_magicalprincess_idle_3_loop 0,anim_story_base002_sub_magicalprincess_idle_3_loop,2.83,已匹配片段，具体姿势待试播确认
+1728,Story_SubBase008_02_008,剧情,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Story_SubBase_008.anim_story_base002_sub_magicalprincess_idle_end,anim_story_base002_sub_magicalprincess_idle_end,0.77,已匹配片段，具体姿势待试播确认
+1729,Story_SubBase008_02_009,剧情,仅核对到游戏枚举,,,,,,,,未匹配到片段，使用原生状态试播核对
+1730,Story_SubBase008_02_010,剧情,仅核对到游戏枚举,,,,,,,,未匹配到片段，使用原生状态试播核对
+5000,WantTalk_Base_001,剧情提示与打招呼,仅核对到游戏枚举,,,,,HeroineBaseAnimation.WantTalk_Base_001.WantTalk_Base_001,anim_base001_sub_lookaround001_loop,10.00,已匹配片段，具体姿势待试播确认
+5001,WantTalk_Base_001_WaveHandShortTime,剧情提示与打招呼,可点名请求 / AIChat 标签候选 / 视频互动,挥挥手,Greeting,,识别到举手,HeroineBaseAnimation.WantTalk_Base_001.WantTalk_Base_001_WaveHandShortTime,anim_wild_cheer,4.17,鼓劲式抬手
+5002,WantTalk_Base_001_LeaningForward,剧情提示与打招呼,AIChat 标签候选,,Greeting,,,HeroineBaseAnimation.WantTalk_Base_001.WantTalk_Base_001_LeaningForward,anim_wild_wanttotalk2_loop,10.00,已匹配片段，具体姿势待试播确认
+6500,GameStart_Base_001,流程与口型,仅核对到游戏枚举,,,,,,,,未匹配到片段，使用原生状态试播核对
+7000,GameEnd_Base_001,流程与口型,仅核对到游戏枚举,,,,,HeroineBaseAnimation.GameEnd_Base_001.GameEnd_Base_001,anim_wild_goodbye,7.00,已匹配片段，具体姿势待试播确认
+7500,Desk_CameraTakeShort,镜头或拍摄,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Desk_CameraTakeShort.Desk_CameraTakeShort,anim_dlc1_desk_end_000_end,2.33,已匹配片段，具体姿势待试播确认
+10000,Event_Christmas_StartSitFromOutSide,节日事件,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Event.Christmas.Event_Christmas_StartSitFromOutSide,anim_start_fromoutside_001,10.67,已匹配片段，具体姿势待试播确认
+10001,Event_Christmas_Talk_001,节日事件,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Event.Christmas.Event_Christmas_Talk_001,anim_start_christmas_001,8.00,已匹配片段，具体姿势待试播确认
+10100,Event_NewYear_Countdown_001,节日事件,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Event.NewYearCountdown.Event_NewYear_Countdown_001,anim_story_base001_sub_newyear_countdown_1,5.33,已匹配片段，具体姿势待试播确认
+10101,Event_NewYear_Countdown_002,节日事件,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Event.NewYearCountdown.Event_NewYear_Countdown_002,anim_story_base001_sub_newyear_countdown_2,5.00,已匹配片段，具体姿势待试播确认
+10102,Event_NewYear_Countdown_003,节日事件,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Event.NewYearCountdown.Event_NewYear_Countdown_003,anim_story_base001_sub_newyear_countdown_3,2.67,已匹配片段，具体姿势待试播确认
+10103,Event_NewYear_Countdown_004,节日事件,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Event.NewYearCountdown.Event_NewYear_Countdown_004,anim_story_base001_sub_newyear_countdown_4,3.67,已匹配片段，具体姿势待试播确认
+10200,Event_Halloween_StartSitFromOutSide,节日事件,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Event.Halloween.Event_Halloween_StartSitFromOutSide,anim_start_fromoutside_001,10.67,已匹配片段，具体姿势待试播确认
+100000,Bed_Base001,床边,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Bed.Bed_Base001,anim_dlc1_bed_base_001,5.00,已匹配片段，具体姿势待试播确认
+100001,Bed_WorkBase001,床边,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Bed.Bed_Work001_ReadBook.Bed_WorkBase001,anim_dlc1_bed_work_001_loop,5.00,已匹配片段，具体姿势待试播确认
+100002,Bed_WorkBase001_PageFlip,床边,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Bed.Bed_Work001_ReadBook.anim_dlc1_bed_work_001_flip,anim_dlc1_bed_work_001_flip,2.67,已匹配片段，具体姿势待试播确认
+100003,Bed_WorkLaptop,床边,仅核对到游戏枚举,,,,,,,,未匹配到片段，使用原生状态试播核对
+100004,Bed_WorkBase001_Relaxed,床边,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Bed.Bed_Work001_ReadBook.anim_dlc1_bed_work_004_start,anim_dlc1_bed_work_004_start,3.00,已匹配片段，具体姿势待试播确认
+100005,Bed_WorkBase001_RelaxedPageFlip,床边,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Bed.Bed_Work001_ReadBook.anim_dlc1_bed_work_004_pageflip,anim_dlc1_bed_work_004_pageflip,9.67,翻页
+100006,Bed_WorkBase001_RelaxedMusic,床边,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Bed.Bed_Work001_ReadBook.anim_dlc1_bed_work_004_music,anim_dlc1_bed_work_004_music,7.87,已匹配片段，具体姿势待试播确认
+100100,Bed_BreakBase001,床边,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Bed.Bed_Break001_StuffedToy.anim_dlc1_bed_work_006_toy_start / HeroineBaseAnimation.Bed.Bed_Break001_StuffedToy.anim_dlc1_bed_work_006_music_start / HeroineBaseAnimation.Bed.Bed_Break001_StuffedToy.anim_dlc1_bed_work_002_start3 / HeroineBaseAnimation.Bed.Bed_Break001_StuffedToy.anim_dlc1_bed_work_002_start2 / HeroineBaseAnimation.Bed.Bed_Break001_StuffedToy.anim_dlc1_bed_work_006_toy_end / HeroineBaseAnimation.Bed.Bed_Break001_StuffedToy.anim_dlc1_bed_work_006_music_end,anim_dlc1_bed_work_006_toy_start / anim_dlc1_bed_work_006_music_start / anim_dlc1_bed_work_002_start3 / anim_dlc1_bed_work_002_start2 / anim_dlc1_bed_work_006_toy_end / anim_dlc1_bed_work_006_music_end,1.33 / 1.33 / 4.00 / 3.67 / 1.33 / 1.33,已匹配片段，具体姿势待试播确认
+100101,Bed_BreakBase001_WaveToy,床边,仅核对到游戏枚举,,,,,,,,未匹配到片段，使用原生状态试播核对
+100200,Bed_WantTalk_Base001,床边,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Bed.WantTalk.Bed_WantTalk_Base001,anim_dlc1_bed_story_wanttotalk_start,1.33,已匹配片段，具体姿势待试播确认
+100500,Bed_CameraTake,镜头或拍摄,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Bed.Bed_CameraTake,anim_dlc1_bed_end_000_start,5.07,已匹配片段，具体姿势待试播确认
+100510,Bed_CameraTakeShort,镜头或拍摄,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Bed.Bed_CameraTakeShort,anim_dlc1_bed_end_000_shortstart,4.00,已匹配片段，具体姿势待试播确认
+100512,Bed_GameEndFinish,床边,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Bed.anim_dlc1_bed_end_000_end,anim_dlc1_bed_end_000_end,1.67,已匹配片段，具体姿势待试播确认
+110000,Bed_CameraSetting,镜头或拍摄,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Bed.Bed_CameraSetting,anim_dlc1_bed_start_000_start,4.00,已匹配片段，具体姿势待试播确认
+200000,Stairs_Laptop_Base001,楼梯,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Stairs.Stairs_Laptop_Base001 / HeroineBaseAnimation.Stairs.LapTop.Stairs_Laptop_Base001 / HeroineBaseAnimation.Stairs.Stairs_Story_Base001.Stairs_Laptop_Base001,anim_dlc1_stairs_base_001,5.00,已匹配片段，具体姿势待试播确认
+200001,Stairs_Laptop_Work001,楼梯,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Stairs.LapTop.Work.Stairs_Laptop_Work001,anim_dlc1_stairs_work_laptop_001_loop,8.67,已匹配片段，具体姿势待试播确认
+200002,Stairs_Laptop_Think,楼梯,仅核对到游戏枚举,,,,,,,,未匹配到片段，使用原生状态试播核对
+200003,Stairs_Laptop_Break001,楼梯,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Stairs.LapTop.Video.Stairs_Laptop_Break001,anim_dlc1_stairs_work_laptop_004_loop,5.00,已匹配片段，具体姿势待试播确认
+200004,Stairs_Laptop_Break002,楼梯,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Stairs.LapTop.Video.Stairs_Laptop_Break002,anim_dlc1_stairs_work_laptop_005_loop,5.00,已匹配片段，具体姿势待试播确认
+200010,Stairs_Laptop_Drink_Loop,楼梯,仅核对到游戏枚举,,,,,,,,未匹配到片段，使用原生状态试播核对
+200011,Stairs_Laptop_Drinking,楼梯,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Stairs.LapTop.anim_dlc1_stairs_work_laptop_003_drinkstart,anim_dlc1_stairs_work_laptop_003_drinkstart,1.33,饮用或拿杯
+200015,Stairs_Laptop_LeaveChair_Drink,楼梯,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Stairs.LapTop.anim_dlc1_stairs_work_laptop_003_getout,anim_dlc1_stairs_work_laptop_003_getout,7.00,已匹配片段，具体姿势待试播确认
+200100,Stairs_Book_Loop,楼梯,仅核对到游戏枚举,,,,,,,,未匹配到片段，使用原生状态试播核对
+200101,Stairs_Book_Flip,楼梯,仅核对到游戏枚举,,,,,,,,未匹配到片段，使用原生状态试播核对
+200200,Stairs_WantTalk_Base001,楼梯,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Stairs.WantTalk.Stairs_WantTalk_Base001,anim_dlc1_stairs_story_laptop_wanttotalk_loop,10.00,已匹配片段，具体姿势待试播确认
+200250,Stairs_Middle_WantTalk_Base001,楼梯,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Stairs.StairsMiddle.WantTalkMiddle.Stairs_Middle_WantTalk_Base001,anim_dlc1_stairs_story_middle_wanttotalk_loop,10.33,已匹配片段，具体姿势待试播确认
+200300,Stairs_Middle_Base001,楼梯,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Stairs.StairsMiddle.Stairs_Middle_Base001,anim_dlc1_stairs_base_middle,5.00,已匹配片段，具体姿势待试播确认
+200301,Stairs_Middle_Work001,楼梯,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Stairs.StairsMiddle.Stairs_Middle001_Read_Book.anim_dlc1_stairs_work_middle_001_pageflip,anim_dlc1_stairs_work_middle_001_pageflip,5.00,翻页
+200303,Stairs_Middle_Drink001,楼梯,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Stairs.StairsMiddle.Stairs_Middle001_Drink.anim_dlc1_stairs_work_middle_003_drink_start,anim_dlc1_stairs_work_middle_003_drink_start,2.57,饮用或拿杯
+200400,Stairs_Clean_Base001,楼梯,仅核对到游戏枚举,,,,,,,,未匹配到片段，使用原生状态试播核对
+200401,Stairs_Clean_Fetch,楼梯,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Stairs.StairsCleaning.anim_dlc1_stairs_work_wipe_001_crouchstart / HeroineBaseAnimation.Stairs.StairsCleaning.Stairs_Cleaning_Base001,anim_dlc1_stairs_work_wipe_001_crouchstart / anim_dlc1_stairs_work_wipe_001_loop,3.67 / 13.17,已匹配片段，具体姿势待试播确认
+200411,Stairs_Clean_Point1,楼梯,仅核对到游戏枚举,,,,,,,,未匹配到片段，使用原生状态试播核对
+200412,Stairs_Clean_Point2,楼梯,仅核对到游戏枚举,,,,,,,,未匹配到片段，使用原生状态试播核对
+200413,Stairs_Clean_Point3,楼梯,仅核对到游戏枚举,,,,,,,,未匹配到片段，使用原生状态试播核对
+200421,Stairs_Clean_PutAway,楼梯,仅核对到游戏枚举,,,,,,,,未匹配到片段，使用原生状态试播核对
+200500,Stairs_CameraTake,镜头或拍摄,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Stairs.Stairs_CameraTake,anim_dlc1_stairs_end_000_start,3.67,已匹配片段，具体姿势待试播确认
+200510,Stairs_CameraTakeShort,镜头或拍摄,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Stairs.Stairs_CameraTakeShort,anim_dlc1_stairs_end_000_start,3.67,已匹配片段，具体姿势待试播确认
+200512,Stairs_GameEndFinish,楼梯,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Stairs.anim_dlc1_stairs_end_000_end,anim_dlc1_stairs_end_000_end,1.67,已匹配片段，具体姿势待试播确认
+200520,Stair_MiddleCameraTakeShort,镜头或拍摄,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Stairs.Stair_MiddleCameraTakeShort,anim_dlc1_stairs_end_000_loop,5.00,已匹配片段，具体姿势待试播确认
+200530,Stair_MiddleCameraTake,镜头或拍摄,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Stairs.Stair_MiddleCameraTake,anim_dlc1_stairs_end_000_loop,5.00,已匹配片段，具体姿势待试播确认
+200532,Stair_MiddleGameEndFinish,楼梯,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Stairs.anim_dlc1_stairs_end_000_end,anim_dlc1_stairs_end_000_end,1.67,已匹配片段，具体姿势待试播确认
+200540,Stairs_Middle_PrepareDeparture,楼梯,仅核对到游戏枚举,,,,,,,,未匹配到片段，使用原生状态试播核对
+201000,Stairs_Story001_Nod,楼梯,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Stairs.Stairs_Story_Base001.Stairs_Story001_Nod,anim_dlc1_stairs_story_laptop_nod,2.17,点头
+201001,Stairs_Story001_Introduce,楼梯,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Stairs.Stairs_Story_Base001.Stairs_Story001_Introduce,anim_dlc1_stairs_story_laptop_introduce_loop,2.00,已匹配片段，具体姿势待试播确认
+201002,Stairs_Story001_Neck_Left,楼梯,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Stairs.Stairs_Story_Base001.Stairs_Story001_Neck_Left,anim_dlc1_stairs_story_laptop_left_loop,2.67,已匹配片段，具体姿势待试播确认
+201003,Stairs_Story001_Neck_Right,楼梯,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Stairs.Stairs_Story_Base001.Stairs_Story001_Neck_Right,anim_dlc1_stairs_story_laptop_right_loop,2.67,已匹配片段，具体姿势待试播确认
+201004,Stairs_Story001_Think,楼梯,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Stairs.Stairs_Story_Base001.Stairs_Story001_Think,anim_dlc1_stairs_story_laptop_think_loop,3.33,思考姿势
+202000,Stairs_Story002_Nod,楼梯,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Stairs.StairsMiddle.Stair_Story002.Stairs_Story002_Nod,anim_dlc1_stairs_story_middle_nod,2.67,点头
+202001,Stairs_Story002_Introduce,楼梯,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Stairs.StairsMiddle.Stair_Story002.Stairs_Story002_Introduce,anim_dlc1_stairs_story_middleintroduce_loop,2.00,已匹配片段，具体姿势待试播确认
+202002,Stairs_Story002_Neck_Left,楼梯,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Stairs.StairsMiddle.Stair_Story002.Stairs_Story002_Neck_Left,anim_dlc1_stairs_story_middle_left_loop,2.83,已匹配片段，具体姿势待试播确认
+202003,Stairs_Story002_Neck_Right,楼梯,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Stairs.StairsMiddle.Stair_Story002.Stairs_Story002_Neck_Right,anim_dlc1_stairs_story_middle_right_loop,2.83,已匹配片段，具体姿势待试播确认
+202004,Stairs_Story002_Think,楼梯,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Stairs.StairsMiddle.Stair_Story002.Stairs_Story002_Think,anim_dlc1_stairs_story_middle_think_loop,3.50,思考姿势
+210000,Stairs_CameraSetting,镜头或拍摄,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Stairs.Stairs_CameraSetting,anim_dlc1_stairs_start_000_start,4.00,已匹配片段，具体姿势待试播确认
+310000,Desk_CameraSetting,镜头或拍摄,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Desk_CameraSetting,anim_start_v3_full,3.98,已匹配片段，具体姿势待试播确认
+1001000,Bed_Story001_Nod,床边,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Bed.Bed_Story_Base001.Bed_Story001_Nod,anim_dlc1_bed_story_nod,2.17,点头
+1001001,Bed_Story001_Introduce,床边,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Bed.Bed_Story_Base001.Bed_Story001_Introduce,anim_dlc1_bed_story_introduce_loop,2.00,已匹配片段，具体姿势待试播确认
+1001002,Bed_Story001_Neck_Left,床边,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Bed.Bed_Story_Base001.Bed_Story001_Neck_Left,anim_dlc1_bed_story_left_loop,2.67,已匹配片段，具体姿势待试播确认
+1001003,Bed_Story001_Neck_Right,床边,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Bed.Bed_Story_Base001.Bed_Story001_Neck_Right,anim_dlc1_bed_story_right_loop,2.67,已匹配片段，具体姿势待试播确认
+1001004,Bed_Story001_Think,床边,仅核对到游戏枚举,,,,,HeroineBaseAnimation.Bed.Bed_Story_Base001.Bed_Story001_Think,anim_dlc1_bed_story_think_loop,3.33,思考姿势

@@ -1,0 +1,10 @@
+{
+  "enabled": false,
+  "hour": 10,
+  "minute": 0,
+  "begin": 0,
+  "exe": "C:/Path/To/DeepSeek Harness.exe",
+  "cli": "C:/Path/To/Harness/cli.js",
+  "patch": "C:/Path/To/Satone/examples/satone-harness.yml",
+  "gameConfig": "C:/Path/To/Local/DeepSeek.cfg"
+}

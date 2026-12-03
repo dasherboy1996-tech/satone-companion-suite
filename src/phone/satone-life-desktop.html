@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>聪音的日常计划</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>聪音的日常计划</h1>
+      <p>填写未来七天的事，或把空白留给聪音自己安排。</p>
+    </header>
+    <form id="plan">
+      <label class="automatic"><input id="automatic" type="checkbox" disabled><span><strong>自动生成空白日期的日常</strong><small>你写过的日期直接使用计划。每天 23:00 回顾当天的事件。</small></span></label>
+      <p><label for="probability">主动提及概率</label>
+        <input id="probability" type="number" min="0" max="100" step="1" value="5" required disabled aria-describedby="probability-help"> %
+        <small id="probability-help">只在未问起、话题也未直接关联时抽取，每天最多一次。填 0 可关闭抽取。</small>
+      </p>
+      <div id="days" class="days" aria-busy="true"></div>
+      <footer><button id="save" type="submit" disabled>保存计划</button><p id="status" role="status">正在读取计划…</p></footer>
+    </form>
+  </main>
+</body>
+</html>
