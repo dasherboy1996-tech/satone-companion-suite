@@ -1,4 +1,4 @@
-param(
+﻿param(
     [Parameter(Mandatory = $true)][string]$GameRoot,
     [Parameter(Mandatory = $true)][string]$AiChatDir,
     [Parameter(Mandatory = $true)][string]$OutputDir
@@ -37,7 +37,8 @@ function Build-Plugin([string]$name, [string[]]$additionalFiles = @(), [string[]
     if ($LASTEXITCODE) { throw "Build failed: $name" }
 }
 
-Build-Plugin SatoneActionPreview -options @("/resource:$source\action-preview.tsv,satone-action-index")
+Build-Plugin LegFit
+Build-Plugin SatoneActionPreview -additionalFiles @('BedViewer.cs') -options @("/resource:$source\action-preview.tsv,satone-action-index")
 $preview = "/reference:$output\SatoneActionPreview.dll"
 Build-Plugin CallCameraBridge @('CallGaze.cs','CallSessionFix.cs','CallVideoInteraction.cs') @($preview)
 Build-Plugin ChatVoiceCoordinator

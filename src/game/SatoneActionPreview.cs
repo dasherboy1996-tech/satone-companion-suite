@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -12,7 +12,7 @@ using UnityEngine;
 using UnityEngine.Animations;
 using UnityEngine.Playables;
 
-[BepInPlugin("local.satone.action-preview", "Satone Action Preview", "0.2.7")]
+[BepInPlugin("local.satone.action-preview", "Satone Action Preview", "0.2.8")]
 [BepInDependency("com.username.chillaimod")]
 public sealed class SatoneActionPreview : BaseUnityPlugin
 {
@@ -125,6 +125,7 @@ public sealed class SatoneActionPreview : BaseUnityPlugin
 
     private void LateUpdate()
     {
+        if(bedViewer.Active)bedViewer.Render(Time.unscaledDeltaTime);
         if (!earlyHeadPat || !animator || patHands == null) return;
         if (patMixer.IsValid())
         {
@@ -147,6 +148,39 @@ public sealed class SatoneActionPreview : BaseUnityPlugin
             largestHandMotion = Mathf.Max(largestHandMotion, Vector3.Distance(initialHandPositions[i], position));
         }
     }
+
+    private System.Collections.IEnumerator Start(){
+        string marker=Path.Combine(Paths.BepInExRootPath,"check-bed-viewer.once");
+        if(!File.Exists(marker))yield break;
+        yield return new WaitForSecondsRealtime(18);
+        for(int i=0;i<120;i++){
+            var actor=FindObjectOfType<HeroineService>();
+            var source=actor && animatorField!=null?animatorField.GetValue(actor) as Animator:null;
+            if(source && source.runtimeAnimatorController && source.gameObject.activeInHierarchy){
+                var check=new BedViewer();
+                try{
+                    Logger.LogInfo("Walk clip contact: "+check.ContactCheck(source,"anim_wild_leavechair_normal_go",false));
+                    check.Close();
+                    Logger.LogInfo("Sofa clip contact: "+check.ContactCheck(source,"anim_wild_leavechair_sofa_deepthink_start",true));
+                    check.Close();
+                    string result=check.Start(source,"anim_dlc1_bed_base_001",100000);
+                    if(check.Active){
+                        check.Render(.25f);
+                        var prev=RenderTexture.active;var tex=new Texture2D(448,448,TextureFormat.RGB24,false);
+                        try{
+                            RenderTexture.active=check.Image;
+                            tex.ReadPixels(new Rect(0,0,448,448),0,0);tex.Apply();
+                            File.WriteAllBytes(Path.Combine(Paths.BepInExRootPath,"bed-viewer-check.png"),tex.EncodeToPNG());
+                        }finally{RenderTexture.active=prev;Destroy(tex);}
+                    }
+                    Logger.LogInfo("Bed viewer check: "+result+" active="+check.Active);
+                }finally{check.Close();File.Delete(marker);}
+                yield break;
+            }
+            yield return new WaitForSecondsRealtime(1);
+        }
+    }
+    private readonly BedViewer bedViewer=new BedViewer();
 
     private void OnGUI()
     {
@@ -199,6 +233,10 @@ public sealed class SatoneActionPreview : BaseUnityPlugin
             GUILayout.EndHorizontal();
             if (!String.IsNullOrEmpty(chatResult)) GUILayout.Label("上次聊天动作 · " + chatResult);
             GUILayout.EndArea();
+            if(bedViewer.Active){
+                float side=Mathf.Min(320,Screen.width*.42f,Screen.height*.48f);
+                GUI.DrawTexture(new Rect(Screen.width-side-12,55,side,side),bedViewer.Image,ScaleMode.ScaleToFit);
+            }
         }
         finally { GUI.skin.font = old; }
     }
@@ -407,6 +445,13 @@ public sealed class SatoneActionPreview : BaseUnityPlugin
     {
         if (chatClip) return;
         StopPreview();
+        if(!forChat && RequiredLocation(item.Id,item.Clip)==LocationType.Bed){
+            if(!heroine)heroine=UnityEngine.Object.FindObjectOfType<HeroineService>();
+            var live=heroine && animatorField!=null?animatorField.GetValue(heroine) as Animator:null;
+            try{status=bedViewer.Start(live,item.Clip,item.Id);}
+            catch(Exception ex){bedViewer.Close();status="床上试播失败："+ex.GetBaseException().Message;}
+            return;
+        }
         if (item.Id < 0) { status = "此编号用于保留当前状态。"; return; }
         if (!IsSafeToPreview(forChat, immediate || seconds > 0f) || animatorField == null) { status = "请等房间空闲、通话及计时结束再试播。"; return; }
         var location = locationField == null ? null : locationField.GetValue(ai) as HeroineLocationService;
@@ -550,6 +595,7 @@ public sealed class SatoneActionPreview : BaseUnityPlugin
 
     private void StopPreview()
     {
+        bedViewer.Close();
         bool completed = chatClip && timelineAdvanced && Time.realtimeSinceStartup >= ends;
         if (graph.IsValid()) graph.Destroy();
         timedOutput = default(AnimationPlayableOutput);

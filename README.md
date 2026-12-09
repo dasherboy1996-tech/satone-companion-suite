@@ -2,6 +2,10 @@
 
 面向 Windows Steam 版《放松时光：与你共享 Lo-Fi 故事》的非官方模组套件。聪音可以读到游戏状态、参与房间互动、用语音或摄像头和你通话，也可以通过已有 Coopanion 框架在手机上聊天。
 
+## 正常的聪音 · v0.4.0
+
+大腿、小腿与裤脚同步缩短，离椅时平滑落脚，靠沙发时调整膝部位置。动作验收面板新增独立的床上动作试播窗口。[下载增量包](https://github.com/dasherboy1996-tech/satone-companion-suite/releases/tag/v0.4.0) · [安装与使用](docs/正常的聪音.md)
+
 ## 聪音的更衣室 · v0.3.0
 
 在游戏里的「切换心情」试穿六款鞋或裸足，让聪音每天自己挑衣服和鞋袜，并在聊天里说出当下穿搭。[下载更衣室增量包](https://github.com/dasherboy1996-tech/satone-companion-suite/releases/tag/v0.3.0) · [安装与功能说明](docs/聪音的更衣室.md)
