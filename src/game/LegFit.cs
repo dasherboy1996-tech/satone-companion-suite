@@ -6,7 +6,7 @@ using BepInEx;
 using BepInEx.Configuration;
 using UnityEngine;
 
-[BepInPlugin("local.satone.legfit","Satone Leg Proportions","1.2.0")]
+[BepInPlugin("local.satone.legfit","Satone Leg Proportions","1.3.0")]
 [DefaultExecutionOrder(28000)]
 public class LegFit : BaseUnityPlugin {
     ConfigEntry<float> thigh,shin;
@@ -16,8 +16,13 @@ public class LegFit : BaseUnityPlugin {
     bool applied,reported;
     float lookup,ready;
     string folder;
+    const float MediumRatio = .75f;
+    bool mediumPreset;
+    float ThighRatio { get { return mediumPreset ? MediumRatio : thigh.Value; } }
+    float ShinRatio { get { return mediumPreset ? MediumRatio : shin.Value; } }
     void Awake(){
         folder=Path.GetDirectoryName(Info.Location);
+        mediumPreset=File.Exists(Path.Combine(folder,"Medium75.preset"));
         thigh=Config.Bind("Proportions","Thigh",.65f,new ConfigDescription("Hip to knee length multiplier. 1 restores the original.",new AcceptableValueRange<float>(.55f,1f)));
         shin=Config.Bind("Proportions","Shin",.65f,new ConfigDescription("Knee to ankle length multiplier.",new AcceptableValueRange<float>(.55f,1f)));
     }
@@ -83,13 +88,13 @@ public class LegFit : BaseUnityPlugin {
             if(!b || !proxy)continue;
             bool upper=b.name.EndsWith("UpLeg"), foot=b.name.EndsWith("Foot");
             // The native limb points along local X. Compress only this axis so the knee retains its width.
-            float cuff=trousers && adjusted ? .10f*(1-shin.Value)/.35f : 0;
-            float factor=upper?thigh.Value:(foot?1:shin.Value-cuff);
+            float cuff=trousers && adjusted ? .10f*(1-ShinRatio)/.35f : 0;
+            float factor=upper?ThighRatio:(foot?1:ShinRatio-cuff);
             proxy.localScale=adjusted?new Vector3(factor,1,1):Vector3.one;
             if(foot){
                 int ankle=b.name.Contains("Left")?1:3;
                 Vector3 towardsKnee=joints[ankle-1].position-joints[ankle].position;
-                proxy.localPosition=adjusted?b.InverseTransformVector(towardsKnee)*(cuff/shin.Value):Vector3.zero;
+                proxy.localPosition=adjusted?b.InverseTransformVector(towardsKnee)*(cuff/ShinRatio):Vector3.zero;
             }
         }
     }
@@ -166,7 +171,7 @@ public class LegFit : BaseUnityPlugin {
     void Apply(){
         for(int i=0;i<4;i++){
             original[i]=joints[i].localPosition;
-            modified[i]=original[i]*(i%2==0?thigh.Value:shin.Value);
+            modified[i]=original[i]*(i%2==0?ThighRatio:ShinRatio);
             joints[i].localPosition=modified[i];
         }
         applied=true;
