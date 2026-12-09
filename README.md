@@ -2,6 +2,14 @@
 
 面向 Windows Steam 版《放松时光：与你共享 Lo-Fi 故事》的非官方模组套件。聪音可以读到游戏状态、参与房间互动、用语音或摄像头和你通话，也可以通过已有 Coopanion 框架在手机上聊天。
 
+## 聪音的更衣室 · v0.3.0
+
+在游戏里的「切换心情」试穿六款鞋或裸足，让聪音每天自己挑衣服和鞋袜，并在聊天里说出当下穿搭。[下载更衣室增量包](https://github.com/dasherboy1996-tech/satone-companion-suite/releases/tag/v0.3.0) · [安装与功能说明](docs/聪音的更衣室.md)
+
+换衣菜单需要 [Change of Pace – Costume Mod](https://github.com/fragule-hub/Chill-with-You-Lo-Fi-Story---Change-of-Pace---Costume-Mod/releases)。自由视角和中文相机面板可选，前置为 [UnityExplorer](https://github.com/sinai-dev/UnityExplorer/releases)。
+
+![便士乐福鞋和米白堆堆袜模型](docs/images/penny-loafers.png)
+
 **v0.2.0** 加入虚构日常和七天计划，改进连续触碰、动作与台词的配合、通话识曲、回复兼容、手机首屏和表情包，并提供可选的登录自检与恢复脚本。[版本变化](CHANGELOG.md)
 
 ## 下载与安装
