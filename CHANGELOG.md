@@ -1,5 +1,9 @@
 # 版本记录
 
+## 聪音的更衣室 · 衣装扩展 v0.5.0
+
+新增百褶裙、两款短裤、企鹅连体睡衣和白蕾丝南瓜裤，更新白丝、凉鞋与裸足适配。可选更新包含游戏内床上动作试播和 Harness 星汐日记、记忆同步。[下载 Windows 更新包](https://github.com/dasherboy1996-tech/satone-companion-suite/releases/tag/v0.5.0) · [安装与使用](docs/衣装扩展.md)
+
 ## v0.4.1 · 适中体型
 
 新增原始腿长 75% 预设，通过插件目录中的 Medium75.preset 切换。[使用说明](docs/适中体型.md)

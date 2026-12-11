@@ -1,4 +1,5 @@
-﻿using System;
+using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
@@ -12,7 +13,7 @@ using UnityEngine;
 using UnityEngine.Animations;
 using UnityEngine.Playables;
 
-[BepInPlugin("local.satone.action-preview", "Satone Action Preview", "0.2.8")]
+[BepInPlugin("local.satone.action-preview", "Satone Action Preview", "0.2.12")]
 [BepInDependency("com.username.chillaimod")]
 public sealed class SatoneActionPreview : BaseUnityPlugin
 {
@@ -54,6 +55,21 @@ public sealed class SatoneActionPreview : BaseUnityPlugin
     private Renderer[] previewRenderers;
     private bool[] rendererEnabled, rendererHidden;
     private LocationType previewLocation;
+    private bool bedPreview;
+    private Coroutine bedSequence;
+    private RoomCameraManager bedCamera;
+    private Pose originalCameraPose;
+    private AnimationPlayableOutput bedOutput;
+    private float bedFade;
+    private bool startedInTemporaryView;
+    private LocationType initialDisplay;
+    private bool BedViewActive(){
+        if(!bedPreview)return true;
+        var location=ai && locationField!=null?locationField.GetValue(ai) as HeroineLocationService:null;
+        return location!=null && location.DisplayLocation.CurrentValue == initialDisplay &&
+            location.CurrentLocation == previewLocation &&
+            location.IsTemporaryLocation == startedInTemporaryView;
+    }
 
     private sealed class TransformPose
     {
@@ -107,7 +123,7 @@ public sealed class SatoneActionPreview : BaseUnityPlugin
             if (!patMixer.IsValid()) chatResult = playingChatId + " · 动画时间轴正在播放";
             Logger.LogInfo("Chat animation timeline advancing: " + playingChatId + ".");
         }
-        if (animator && (Time.realtimeSinceStartup >= ends || !IsSafeToPreview(chatClip, chatMayOverlap))) StopPreview();
+        if (animator && (Time.realtimeSinceStartup >= ends || !BedViewActive() || !IsSafeToPreview(chatClip, chatMayOverlap))) StopPreview();
     }
 
     private bool IsSafeToPreview(bool duringChat = false, bool allowBusy = false)
@@ -125,7 +141,6 @@ public sealed class SatoneActionPreview : BaseUnityPlugin
 
     private void LateUpdate()
     {
-        if(bedViewer.Active)bedViewer.Render(Time.unscaledDeltaTime);
         if (!earlyHeadPat || !animator || patHands == null) return;
         if (patMixer.IsValid())
         {
@@ -149,41 +164,15 @@ public sealed class SatoneActionPreview : BaseUnityPlugin
         }
     }
 
-    private System.Collections.IEnumerator Start(){
-        string marker=Path.Combine(Paths.BepInExRootPath,"check-bed-viewer.once");
-        if(!File.Exists(marker))yield break;
-        yield return new WaitForSecondsRealtime(18);
-        for(int i=0;i<120;i++){
-            var actor=FindObjectOfType<HeroineService>();
-            var source=actor && animatorField!=null?animatorField.GetValue(actor) as Animator:null;
-            if(source && source.runtimeAnimatorController && source.gameObject.activeInHierarchy){
-                var check=new BedViewer();
-                try{
-                    Logger.LogInfo("Walk clip contact: "+check.ContactCheck(source,"anim_wild_leavechair_normal_go",false));
-                    check.Close();
-                    Logger.LogInfo("Sofa clip contact: "+check.ContactCheck(source,"anim_wild_leavechair_sofa_deepthink_start",true));
-                    check.Close();
-                    string result=check.Start(source,"anim_dlc1_bed_base_001",100000);
-                    if(check.Active){
-                        check.Render(.25f);
-                        var prev=RenderTexture.active;var tex=new Texture2D(448,448,TextureFormat.RGB24,false);
-                        try{
-                            RenderTexture.active=check.Image;
-                            tex.ReadPixels(new Rect(0,0,448,448),0,0);tex.Apply();
-                            File.WriteAllBytes(Path.Combine(Paths.BepInExRootPath,"bed-viewer-check.png"),tex.EncodeToPNG());
-                        }finally{RenderTexture.active=prev;Destroy(tex);}
-                    }
-                    Logger.LogInfo("Bed viewer check: "+result+" active="+check.Active);
-                }finally{check.Close();File.Delete(marker);}
-                yield break;
-            }
-            yield return new WaitForSecondsRealtime(1);
-        }
-    }
-    private readonly BedViewer bedViewer=new BedViewer();
-
     private void OnGUI()
     {
+        if (bedFade > 0f && Event.current.type == EventType.Repaint)
+        {
+            var previousColor = GUI.color;
+            GUI.color = new Color(0f, 0f, 0f, bedFade);
+            GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
+            GUI.color = previousColor;
+        }
         if (!open && headPatNoticeUntil > Time.realtimeSinceStartup)
         {
             if (!font) font = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei UI", "Arial" }, 14);
@@ -233,10 +222,6 @@ public sealed class SatoneActionPreview : BaseUnityPlugin
             GUILayout.EndHorizontal();
             if (!String.IsNullOrEmpty(chatResult)) GUILayout.Label("上次聊天动作 · " + chatResult);
             GUILayout.EndArea();
-            if(bedViewer.Active){
-                float side=Mathf.Min(320,Screen.width*.42f,Screen.height*.48f);
-                GUI.DrawTexture(new Rect(Screen.width-side-12,55,side,side),bedViewer.Image,ScaleMode.ScaleToFit);
-            }
         }
         finally { GUI.skin.font = old; }
     }
@@ -445,26 +430,29 @@ public sealed class SatoneActionPreview : BaseUnityPlugin
     {
         if (chatClip) return;
         StopPreview();
-        if(!forChat && RequiredLocation(item.Id,item.Clip)==LocationType.Bed){
-            if(!heroine)heroine=UnityEngine.Object.FindObjectOfType<HeroineService>();
-            var live=heroine && animatorField!=null?animatorField.GetValue(heroine) as Animator:null;
-            try{status=bedViewer.Start(live,item.Clip,item.Id);}
-            catch(Exception ex){bedViewer.Close();status="床上试播失败："+ex.GetBaseException().Message;}
-            return;
-        }
         if (item.Id < 0) { status = "此编号用于保留当前状态。"; return; }
         if (!IsSafeToPreview(forChat, immediate || seconds > 0f) || animatorField == null) { status = "请等房间空闲、通话及计时结束再试播。"; return; }
         var location = locationField == null ? null : locationField.GetValue(ai) as HeroineLocationService;
         var required = RequiredLocation(item.Id, item.Clip);
-        if (location == null || location.IsTemporaryLocation || location.CurrentLocation != required)
+        bool manualBed=!forChat && required==LocationType.Bed;
+        if (location == null) { status = "角色位置尚未就绪，请等房间加载完再试播。"; return; }
+        var display = location.DisplayLocation.CurrentValue;
+        if (manualBed)
         {
-            status = required == LocationType.Bed ? "请先在游戏内进入床上场景。" :
-                required == LocationType.Stairs ? "请先在游戏内进入楼梯场景。" : "请先回到书桌。";
+            if (display != LocationType.Bed && location.IsTemporaryLocation) {
+                status = "游戏正在使用其他临时场景，请等这一段结束再试播。"; return;
+            }
+        }
+        else if (location.IsTemporaryLocation || location.CurrentLocation != required)
+        {
+            status = required == LocationType.Stairs ? "请先在游戏内进入楼梯场景。" : "请先回到书桌。";
             return;
         }
-        if (required != LocationType.Desk && (String.IsNullOrEmpty(item.Clip) ||
-            item.Clip.IndexOf("_end_", StringComparison.Ordinal) >= 0 ||
-            item.Clip.IndexOf("_start_000_", StringComparison.Ordinal) >= 0))
+        string clipName=item.Clip;
+        if(manualBed && item.Id==100101)clipName="anim_dlc1_bed_work_002_wavetoy";
+        if (required != LocationType.Desk && (String.IsNullOrEmpty(clipName) ||
+            clipName.IndexOf("_end_", StringComparison.Ordinal) >= 0 ||
+            clipName.IndexOf("_start_000_", StringComparison.Ordinal) >= 0))
         {
             status = "这段涉及场景切换或缺少独立片段，请在原生流程中查看。";
             return;
@@ -476,6 +464,8 @@ public sealed class SatoneActionPreview : BaseUnityPlugin
         try
         {
             previewLocation = location.CurrentLocation;
+            startedInTemporaryView = location.IsTemporaryLocation;
+            initialDisplay = display;
             CapturePreviewPose();
             clips.Clear();
             foreach (var clip in animator.runtimeAnimatorController.animationClips)
@@ -493,8 +483,14 @@ public sealed class SatoneActionPreview : BaseUnityPlugin
                 animator.SetBool("Enable_Talk", true);
                 ends = Time.realtimeSinceStartup + 2f;
             }
-            else if (!String.IsNullOrEmpty(item.Clip) && clips.TryGetValue(item.Clip, out chosen))
+            else if (!String.IsNullOrEmpty(clipName) && clips.TryGetValue(clipName, out chosen))
             {
+                if (manualBed && display != LocationType.Bed)
+                {
+                    StartBedSequence(item, chosen);
+                    return;
+                }
+                bedPreview=manualBed;
                 graph = PlayableGraph.Create("Satone Clip Preview");
                 graph.SetTimeUpdateMode(DirectorUpdateMode.UnscaledGameTime);
                 var output = AnimationPlayableOutput.Create(graph, "Satone", animator);
@@ -503,6 +499,11 @@ public sealed class SatoneActionPreview : BaseUnityPlugin
                 if (!choreography) output.SetSourcePlayable(liveClip);
                 output.SetWeight(1f);
                 graph.Play();
+                if (manualBed)
+                {
+                    graph.Evaluate(0f);
+                    Logger.LogInfo("Manual bed clip started: " + item.Id + " " + chosen.name + "; display=" + location.DisplayLocation.CurrentValue);
+                }
                 chatClip = forChat;
                 earlyHeadPat = forChat && immediate && item.Id == 400;
                 chatMayOverlap = forChat && (immediate || seconds > 0f);
@@ -532,9 +533,124 @@ public sealed class SatoneActionPreview : BaseUnityPlugin
                 animator.SetInteger("MotionType", item.Id);
                 ends = Time.realtimeSinceStartup + 3f;
             }
-            status = "正在试播，几秒后自动恢复。";
+            status = manualBed ? "正在房间的床上试播，点「停止」可提前返回。" : "正在试播，几秒后自动恢复。";
         }
         catch (Exception error) { StopPreview(); status = "试播未能启动。"; Logger.LogWarning(error.GetBaseException().GetType().Name); }
+    }
+
+    private void StartBedSequence(Entry item, AnimationClip chosen)
+    {
+        var roomCamera = UnityEngine.Object.FindObjectOfType<RoomCameraManager>();
+        var bedFrame = GameObject.Find("m_bed_wood");
+        Pose bedPose;
+        if (!roomCamera || !roomCamera.RoomCamera || !bedFrame ||
+            !roomCamera.TryGetLocationCameraPose(LocationType.Bed, out bedPose))
+        {
+            StopPreview();
+            status = "当前房间未加载床或床边镜头，无法在床上试播。";
+            return;
+        }
+
+        graph = PlayableGraph.Create("Satone Bed Preview");
+        graph.SetTimeUpdateMode(DirectorUpdateMode.UnscaledGameTime);
+        bedOutput = AnimationPlayableOutput.Create(graph, "Satone", animator);
+        graph.Play();
+        bedPreview = true;
+        ends = float.PositiveInfinity;
+        status = "正在准备床边试播。";
+        bedSequence = StartCoroutine(PlayBedSequence(roomCamera, item, chosen));
+    }
+
+    private IEnumerator PlayBedSequence(RoomCameraManager roomCamera, Entry item, AnimationClip chosen)
+    {
+        yield return null;
+        AnimationClip departure, arrival, comeback;
+        if (initialDisplay == LocationType.Desk &&
+            clips.TryGetValue("anim_wild_leavechair_normal_go", out departure) && departure.humanMotion)
+        {
+            status = "正在从椅子起身。";
+            SetBedClip(departure, 0f);
+            yield return new WaitForSecondsRealtime(Mathf.Min(2.4f, departure.length));
+        }
+        yield return FadeBed(1f);
+        var view = roomCamera.RoomCamera.transform;
+        originalCameraPose = new Pose(view.position, view.rotation);
+        if (!roomCamera.TrySwitchLocationCamera(LocationType.Bed))
+        {
+            bedSequence = null;
+            StopPreview();
+            status = "床边镜头切换失败。";
+            yield break;
+        }
+        bedCamera = roomCamera;
+        Logger.LogInfo("Bed preview camera switched; gameplay location remains " + previewLocation + ".");
+
+        // This authored clip moves from the edge to the bed's base pose.
+        if (clips.TryGetValue("anim_dlc1_bed_start_000_end", out arrival) && chosen != arrival)
+        {
+            status = "已到床边，正在坐上床。";
+            SetBedClip(arrival, 0f);
+            yield return FadeBed(0f);
+            yield return new WaitForSecondsRealtime(Mathf.Max(0f, arrival.length - 0.45f));
+        }
+        SetBedClip(chosen, 0f);
+        status = "正在房间的床上试播，点「停止」可提前返回。";
+        if (bedFade > 0f) yield return FadeBed(0f);
+        var hips = animator.isHuman ? animator.GetBoneTransform(HumanBodyBones.Hips) : null;
+        if (!hips)
+            foreach (var pose in poses)
+                if (pose.Node && pose.Node.name == "Character_Hips") { hips = pose.Node; break; }
+        Logger.LogInfo("Manual bed clip started at bed: " + item.Id + " " + chosen.name +
+            (hips ? "; hips=" + hips.position.ToString("F2") +
+                "; camera viewport=" + roomCamera.RoomCamera.WorldToViewportPoint(hips.position).ToString("F2") : "") + ".");
+        yield return new WaitForSecondsRealtime(Mathf.Clamp(chosen.length, 1.5f, 8f));
+
+        yield return FadeBed(1f);
+        RestoreBedCamera();
+        if (initialDisplay == LocationType.Desk &&
+            clips.TryGetValue("anim_wild_leavechair_normal_comeback", out comeback) && comeback.humanMotion)
+        {
+            status = "正在回到椅子。";
+            float returnTime = Mathf.Min(2.2f, comeback.length);
+            SetBedClip(comeback, comeback.length - returnTime);
+            yield return FadeBed(0f);
+            yield return new WaitForSecondsRealtime(Mathf.Max(0f, returnTime - 0.22f));
+        }
+        bedSequence = null;
+        StopPreview();
+        status = "试播已结束。";
+    }
+
+    private void SetBedClip(AnimationClip clip, float start)
+    {
+        var previous = liveClip;
+        liveClip = AnimationClipPlayable.Create(graph, clip);
+        liveClip.SetTime(start);
+        bedOutput.SetSourcePlayable(liveClip);
+        if (previous.IsValid()) graph.DestroyPlayable(previous);
+        graph.Evaluate(0f);
+    }
+
+    private IEnumerator FadeBed(float target)
+    {
+        float initial = bedFade;
+        float start = Time.realtimeSinceStartup;
+        const float duration = 0.22f;
+        while (Time.realtimeSinceStartup - start < duration)
+        {
+            bedFade = Mathf.Lerp(initial, target, Ease((Time.realtimeSinceStartup - start) / duration));
+            yield return null;
+        }
+        bedFade = target;
+    }
+
+    private void RestoreBedCamera()
+    {
+        if (!bedCamera) return;
+        var camera = bedCamera;
+        bedCamera = null;
+        camera.RestoreCameraControlAndSetPose(originalCameraPose);
+        Logger.LogInfo("Bed preview camera restored.");
     }
 
     internal static LocationType RequiredLocation(int id, string clip)
@@ -571,7 +687,8 @@ public sealed class SatoneActionPreview : BaseUnityPlugin
     private void RestorePreviewPose()
     {
         var location = !ai || locationField == null ? null : locationField.GetValue(ai) as HeroineLocationService;
-        if (location != null && location.CurrentLocation == previewLocation && !location.IsTemporaryLocation &&
+        if (location != null && location.CurrentLocation == previewLocation &&
+            location.IsTemporaryLocation == startedInTemporaryView && location.DisplayLocation.CurrentValue == initialDisplay &&
             heroine && !heroine.IsMovingLocation())
         {
             if (poses != null) foreach (var pose in poses)
@@ -595,7 +712,12 @@ public sealed class SatoneActionPreview : BaseUnityPlugin
 
     private void StopPreview()
     {
-        bedViewer.Close();
+        if (bedSequence != null)
+        {
+            StopCoroutine(bedSequence);
+            bedSequence = null;
+        }
+        bedFade = 0f;
         bool completed = chatClip && timelineAdvanced && Time.realtimeSinceStartup >= ends;
         if (graph.IsValid()) graph.Destroy();
         timedOutput = default(AnimationPlayableOutput);
@@ -606,6 +728,10 @@ public sealed class SatoneActionPreview : BaseUnityPlugin
             if (mouth) animator.SetBool("Enable_Talk", oldTalk);
             animator.fireEvents = oldEvents;
         }
+        try { RestoreBedCamera(); }
+        catch (Exception ex) { Logger.LogWarning("Bed camera restore: " + ex.GetBaseException().Message); }
+        if (bedPreview && status.StartsWith("正在", StringComparison.Ordinal)) status = "试播已结束。";
+        bedPreview = false;
         if (poses != null) RestorePreviewPose();
         animator = null;
         fallback = mouth = false;

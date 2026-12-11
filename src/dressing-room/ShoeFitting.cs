@@ -1,11 +1,11 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Collections.Generic;
 using System.Text;
 using BepInEx;
 using UnityEngine;
 
-[BepInPlugin("local.satone.shoetryon","Satone shoe fitting","0.8.0")]
+[BepInPlugin("local.satone.shoetryon","Satone shoe fitting","0.9.1")]
 public class ShoeFitting : BaseUnityPlugin {
     SkinnedMeshRenderer source;
     Mesh sourceMesh;
@@ -17,11 +17,15 @@ public class ShoeFitting : BaseUnityPlugin {
     float next, panelCheck, photoAt;
     bool shot; int lastStyle=2;
     BepInEx.Configuration.ConfigEntry<int> selection;
-    GameObject row, secondRow;
-    readonly UnityEngine.UI.Button[] choices=new UnityEngine.UI.Button[8];
-    readonly string[] labels={"原装","玛丽珍","帆布鞋","马丁靴","凉鞋","老爹鞋","裸足","便士乐福鞋"};
+    GameObject row, secondRow, thirdRow;
+    readonly UnityEngine.UI.Button[] choices=new UnityEngine.UI.Button[9];
+    readonly string[] labels={"原装","玛丽珍","帆布鞋","马丁靴","凉鞋＋白丝","老爹鞋","白丝","便士乐福鞋","裸足"};
+    readonly List<SkinnedMeshRenderer> standaloneFeet=new List<SkinnedMeshRenderer>();
+    Texture2D whiteWeave;
+    BaseUnityPlugin bottoms;
+    System.Reflection.PropertyInfo continuousLegs;
     string Folder {get{return Path.GetDirectoryName(Info.Location);}}
-    static readonly string[] ModelNames={"","Pair","Canvas","Boots","Sandals","Retro","Barefoot","Loafers"};
+    static readonly string[] ModelNames={"","Pair","Canvas","Boots","SandalsWhite","Retro","WhiteStockings","Loafers","Barefoot"};
     string ModelName {get{return ModelNames[selection.Value];}}
     BepInEx.Configuration.ConfigEntry<string> footwearDay;
     BepInEx.Configuration.ConfigEntry<bool> dailyEnabled;
@@ -36,13 +40,15 @@ public class ShoeFitting : BaseUnityPlugin {
             return descriptions[id];
         }
     }
-    static readonly string[] descriptions={"原装鞋袜","深棕玛丽珍鞋配米白短袜","炭黑高帮帆布鞋配米白针织短袜","暖炭黑系带短靴，搭配当前服装的原装袜","米白厚底凉鞋，赤脚穿","奶白、灰粉和灰紫拼接的厚底运动鞋配白袜","裸足，没有穿鞋袜","深巧克力棕圆头便士乐福鞋配米白泡泡堆堆袜，鞋面有开缝横带和围裙式走线"};
+    static readonly string[] descriptions={"原装鞋袜","深棕玛丽珍鞋配米白短袜","炭黑高帮帆布鞋配米白针织短袜","暖炭黑系带短靴，搭配当前服装的原装袜","米白厚底凉鞋配象牙白丝袜","奶白、灰粉和灰紫拼接的厚底运动鞋配白袜","象牙白丝袜，没有穿鞋","深巧克力棕圆头便士乐福鞋配米白泡泡堆堆袜，鞋面有开缝横带和围裙式走线","裸足，没有穿鞋袜"};
     public bool SelfPickedToday {get{return footwearDay.Value==DateKey+" auto";}}
     bool InFittingTest(){return File.Exists(Path.Combine(Folder,"loafers.once"));}
     void Awake(){
         footwearDay=Config.Bind("Footwear","LastChoice","","Date and source of today's footwear.");
         dailyEnabled=Config.Bind("Footwear","DailyChoice",true,"Choose a different pair once each local day.");
-        selection=Config.Bind("Footwear","Style",2,"0 original, 1 Mary Janes, 2 canvas high tops, 3 leather boots, 4 barefoot sandals, 5 retro sneakers, 6 bare feet, 7 penny loafers");}
+        selection=Config.Bind("Footwear","Style",2,"0 original, 1 Mary Janes, 2 canvas, 3 boots, 4 sandals with stockings, 5 retro sneakers, 6 stockings, 7 loafers, 8 bare feet");
+        if(selection.Value<0 || selection.Value>=ModelNames.Length)selection.Value=0;
+    }
     void Pick(int style){ApplyStyle(style,false);}
     void DailyPick(){
         if(Time.unscaledTime<dailyCheck || !row)return;
@@ -50,7 +56,7 @@ public class ShoeFitting : BaseUnityPlugin {
         if(!dailyEnabled.Value || footwearDay.Value.StartsWith(DateKey+" ") || InFittingTest())return;
         var options=new List<int>();
         for(int i=1;i<ModelNames.Length;i++){
-            if(i==6 || i==selection.Value)continue;
+            if(i==6 || i==8 || i==selection.Value)continue;
             if(File.Exists(Path.Combine(Folder,ModelNames[i]+".meshbin")) && File.Exists(Path.Combine(Folder,(i==1?"Autumn":ModelNames[i])+".fit")))options.Add(i);
         }
         if(options.Count>0){int choice=footwearDay.Value.Length==0 && options.Contains(7)?7:options[random.Next(options.Count)]; ApplyStyle(choice,true);}
@@ -85,9 +91,11 @@ public class ShoeFitting : BaseUnityPlugin {
             holder.SetAsFirstSibling();
             try {
                 for(int i=0;i<labels.Length;i++){
-                    if(i==4){
-                        holder=(Transform)makeRow.Invoke(null,new object[]{host,"ShoeSelectorMore",38f});
-                        secondRow=holder.gameObject;holder.SetSiblingIndex(row.transform.GetSiblingIndex()+1);
+                    if(i==3 || i==6){
+                        holder=(Transform)makeRow.Invoke(null,new object[]{host,i==3?"ShoeSelectorMore":"ShoeSelectorLast",38f});
+                        if(i==3)secondRow=holder.gameObject;
+                        else thirdRow=holder.gameObject;
+                        holder.SetSiblingIndex(row.transform.GetSiblingIndex()+i/3);
                     }
                     int index=i;
                     var btn=(UnityEngine.UI.Button)makeButton.Invoke(null,new object[]{holder,"Shoe"+i,36f,16,labels[i],true,new Color(.16f,.20f,.26f,.96f),Color.white,new Color(.40f,.52f,.59f)});
@@ -96,7 +104,7 @@ public class ShoeFitting : BaseUnityPlugin {
                 }
                 Refresh();
                 Logger.LogInfo("Shoe selector ready: "+scroll.name+"/"+host.name);
-            }catch{Destroy(row);if(secondRow)Destroy(secondRow);row=null;throw;}
+            }catch{Destroy(row);if(secondRow)Destroy(secondRow);if(thirdRow)Destroy(thirdRow);row=null;throw;}
             return;
         }
     }
@@ -179,9 +187,31 @@ public class ShoeFitting : BaseUnityPlugin {
         ownsSockVisibility=false;originalGarment=null;maskedGarment=null;
         foreach(var p in pieces) if(p){p.enabled=false;Destroy(p.gameObject);}
         foreach(var a in owned) if(a) Destroy(a);
-        pieces.Clear(); owned.Clear();source=null;sourceMesh=null;footBones=null;
+        pieces.Clear(); standaloneFeet.Clear(); owned.Clear();source=null;sourceMesh=null;footBones=null;
     }
-    void OnDestroy(){Clear();if(row)Destroy(row);if(secondRow)Destroy(secondRow);}
+    void OnDestroy(){Clear();if(whiteWeave)Destroy(whiteWeave);if(row)Destroy(row);if(secondRow)Destroy(secondRow);if(thirdRow)Destroy(thirdRow);}
+    static Transform Unwrap(Transform t){
+        return t && t.name=="Satone leg skin"?t.parent:t;
+    }
+    void LateUpdate(){
+        if(standaloneFeet.Count==0 || footBones==null)return;
+        if(!bottoms){
+            BepInEx.PluginInfo plugin;
+            if(BepInEx.Bootstrap.Chainloader.PluginInfos.TryGetValue("local.satone.shorts",out plugin) && plugin.Instance){
+                bottoms=plugin.Instance;
+                continuousLegs=bottoms.GetType().GetProperty("ContinuousLegLayer");
+            }
+        }
+        var full=bottoms && continuousLegs!=null ? continuousLegs.GetValue(bottoms,null) as SkinnedMeshRenderer : null;
+        bool useContinuous=false;
+        if(full){
+            var bones=full.bones;
+            useContinuous=bones.Length==15 && Unwrap(bones[4])==Unwrap(footBones[0]) &&
+                          Unwrap(bones[8])==Unwrap(footBones[2]);
+        }
+        foreach(var foot in standaloneFeet)
+            if(foot)foot.forceRenderingOff=useContinuous;
+    }
     void Attach(SkinnedMeshRenderer r) {
         var template=r.sharedMesh;
         var slots=FootSlots(r);
@@ -224,14 +254,19 @@ public class ShoeFitting : BaseUnityPlugin {
                 var m=new Mesh(); owned.Add(m); m.name=name; m.vertices=v;m.triangles=tris;m.boneWeights=w;m.bindposes=poses;m.RecalculateNormals();m.RecalculateBounds();
                 var mat=new Material(shader);owned.Add(mat); mat.color=color;
                 if(mat.HasProperty("_EmissionColor")){mat.EnableKeyword("_EMISSION");mat.SetColor("_EmissionColor",color.linear*.065f);} if(mat.HasProperty("_BaseColor"))mat.SetColor("_BaseColor",color);
-                mat.SetFloat("_Smoothness",name.Contains("sock")?.12f:.36f);
+                mat.SetFloat("_Smoothness",name.Contains("White_hosiery")?.09f:name.Contains("sock")?.12f:.36f);
                 if(name.EndsWith("_Bare_foot"))FinishSkin(v,m,mat,color);
                 if(name.Contains("_Nail_"))FinishNail(v,m,mat,color);
+                if(name.EndsWith("_White_hosiery")){
+                    if(!whiteWeave)whiteWeave=WhiteHosieryMaterial.CreateWeave();
+                    WhiteHosieryMaterial.Apply(m,mat,v,whiteWeave);
+                }
                 var go=new GameObject("Fitting "+name);go.layer=r.gameObject.layer;go.transform.SetParent(r.transform,false);
                 var p=go.AddComponent<SkinnedMeshRenderer>(); pieces.Add(p);p.sharedMesh=m;p.sharedMaterial=mat;p.bones=mapped;p.rootBone=r.rootBone;p.localBounds=r.localBounds;p.updateWhenOffscreen=true;
+                if(name.EndsWith("_Bare_foot") || name.EndsWith("_White_hosiery"))standaloneFeet.Add(p);
             }
         }
-        } if(selection.Value==4 || selection.Value==6)MaskSocks(r); Logger.LogInfo("Fitted "+pieces.Count+" parts to "+r.name+" / "+template.name);
+        } if(selection.Value==4 || selection.Value==6 || selection.Value==8)MaskSocks(r); Logger.LogInfo("Fitted "+pieces.Count+" parts to "+r.name+" / "+template.name);
     }
     // Map heel, toe and ball warmth in rest-pose coordinates on both mirrored feet.
     static float Pad(float x,float q,float cx,float cq,float width,float length){
@@ -295,11 +330,3 @@ public class ShoeFitting : BaseUnityPlugin {
         }finally{RenderTexture.active=prior;cam.targetTexture=null;RenderTexture.ReleaseTemporary(rt);Destroy(image);Destroy(tmp);Destroy(camGo);}
     }
 }
-
-
-
-
-
-
-
-

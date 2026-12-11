@@ -4,6 +4,7 @@ const { spawn } = require('node:child_process');
 const { createHash } = require('node:crypto');
 const { mkdir, mkdtemp, readFile, readdir, writeFile, rename, unlink, rm } = require('node:fs/promises');
 const { basename, dirname, join, resolve } = require('node:path');
+const { syncHarnessArchive } = require('./satone-harness-archive.cjs');
 
 const timeZone = 'Asia/Shanghai';
 const format = new Intl.DateTimeFormat('en-CA', {
@@ -148,11 +149,12 @@ function createXingxi(root, relay, { digest = runHarness } = {}) {
   let working = false, nextRetry = 0;
 
   async function tick(now = new Date()) {
-    if (working || now.getTime() < nextRetry) return;
+    if (working) return;
     working = true;
+    let config;
     try {
-      const config = await readJson(configPath, null);
-      if (!config?.enabled) return;
+      config = await readJson(configPath, null);
+      if (!config?.enabled || now.getTime() < nextRetry) return;
       const clockNow = clock(now);
       if (clockNow.minute < config.hour * 60 + config.minute) return;
       const stamp = now.getTime();
@@ -193,7 +195,18 @@ function createXingxi(root, relay, { digest = runHarness } = {}) {
     } catch (error) {
       nextRetry = now.getTime() + 15 * 60000;
       console.warn('Satone Xingxi could not run. ' + (error.code || error.name) + '.');
-    } finally { working = false; }
+    } finally {
+      try {
+        if (config?.enabled && typeof config.harnessArchive === 'string' && config.harnessArchive) {
+          const result = await syncHarnessArchive(root, config.harnessArchive);
+          if (result && (result.cardChanged || result.diariesChanged))
+            console.info('Satone Xingxi archive updated: ' + result.important +
+              ' important memories, ' + result.diariesChanged + ' updated diaries.');
+        }
+      } catch (error) {
+        console.warn('Satone Xingxi archive sync failed. ' + (error.code || error.name) + '.');
+      } finally { working = false; }
+    }
   }
 
   async function read() {
