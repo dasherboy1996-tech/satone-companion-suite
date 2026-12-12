@@ -52,6 +52,214 @@ internal sealed class PenguinSuit {
         }
     }
     static Color[] Palette(){return new[]{new Color(.205f,.232f,.28f),new Color(.97f,.953f,.87f),new Color(.99f,.71f,.25f),new Color(.093f,.10f,.13f),new Color(.158f,.181f,.221f)};}
+    bool hoodie;
+    Texture2D print;
+    int chestCount;
+    float chestCenter;
+    Texture2D SaturnPrint(){
+        const int size=384;
+        var texture=new Texture2D(size,size,TextureFormat.RGBA32,true);
+        texture.wrapMode=TextureWrapMode.Clamp;
+        var pixels=new Color32[size*size];
+        var ink=new Color(.21f,.24f,.36f);
+        var cloth=new Color(.82f,.83f,.85f);
+        for(int y=0;y<size;y++)for(int x=0;x<size;x++){
+            float u=(x+.5f)/size*2-1,v=(y+.5f)/size*2-1;
+            float a=.94f*u+.342f*v,b=.94f*v-.342f*u;
+            float radius=Mathf.Sqrt(a*a+b*b);
+            float orbit=Mathf.Sqrt(a*a+b*b*14);
+            Color c=cloth;
+            if(radius<.48f){
+                c=b<-.21f?new Color(.55f,.51f,.60f):b<-.08f?new Color(.84f,.58f,.39f):
+                    b<.025f?new Color(.99f,.81f,.55f):b<.19f?new Color(.88f,.65f,.43f):new Color(1,.85f,.61f);
+                if(radius>.447f)c=ink;
+            }
+            if((b<0 || radius>.48f) && orbit>.61f && orbit<.94f){
+                c=orbit<.69f || orbit>.88f || Mathf.Abs(orbit-.80f)<.019f?ink:new Color(.98f,.93f,.8f);
+            }
+            if(Mathf.Abs(u+.58f)+Mathf.Abs(v-.43f)*.6f<.055f ||
+               Mathf.Abs(u-.58f)+Mathf.Abs(v+.4f)*.6f<.045f)c=ink;
+            pixels[y*size+x]=c;
+        }
+        texture.SetPixels32(pixels);texture.Apply(true,true);
+        return texture;
+    }
+    // Sample the player's skinned garment on a temporary rig, never moving the live character.
+    Mesh BindTop(SkinnedMeshRenderer source,out BoneWeight[] result){
+        var root=new GameObject("Hoodie fit");
+        var m=new Mesh();
+        try{
+            var copy=root.AddComponent<SkinnedMeshRenderer>();
+            copy.enabled=false;
+            copy.sharedMesh=source.sharedMesh;
+            copy.quality=SkinQuality.Bone4;
+            var bp=copy.sharedMesh.bindposes;
+            var rig=new Transform[bp.Length];
+            for(int j=0;j<bp.Length;j++){
+                var tr=new GameObject("Fit").transform;
+                tr.SetParent(root.transform,false);
+                Matrix4x4 mat=bp[j].inverse;
+                tr.localPosition=mat.MultiplyPoint3x4(Vector3.zero);
+                tr.localRotation=mat.rotation;
+                tr.localScale=mat.lossyScale;
+                rig[j]=tr;
+            }
+            copy.bones=rig;
+            copy.rootBone=root.transform;
+            copy.BakeMesh(m);
+            var v=m.vertices;
+            if(v.Length<100 || m.triangles.Length==0 || m.normals.Length!=v.Length)
+                throw new InvalidOperationException("Empty shirt sample");
+            result=new BoneWeight[v.Length];
+            // Linear skinning exposes three bone influences per XYZ translation sample.
+            Vector3[] axes={Vector3.right,Vector3.up,Vector3.forward};
+            for(int k=0;k<rig.Length;k+=3){
+                for(int j=0;j<3 && k+j<rig.Length;j++)rig[k+j].localPosition+=axes[j];
+                copy.BakeMesh(m);
+                var shifted=m.vertices;
+                for(int i=0;i<v.Length;i++){
+                    var d=shifted[i]-v[i];
+                    for(int j=0;j<3 && k+j<rig.Length;j++){
+                        float a=d[j];if(a<.00005f)continue;
+                        var b=result[i];
+                        if(b.weight0==0){b.boneIndex0=k+j;b.weight0=a;}
+                        else if(b.weight1==0){b.boneIndex1=k+j;b.weight1=a;}
+                        else if(b.weight2==0){b.boneIndex2=k+j;b.weight2=a;}
+                        else{b.boneIndex3=k+j;b.weight3=a;}
+                        result[i]=b;
+                    }
+                }
+                for(int j=0;j<3 && k+j<rig.Length;j++)rig[k+j].localPosition-=axes[j];
+            }
+            for(int i=0;i<v.Length;i++){
+                var b=result[i];
+                float sum=b.weight0+b.weight1+b.weight2+b.weight3;
+                if(!(sum>.98f && sum<1.02f))throw new InvalidOperationException("Bad sleeve weights "+sum);
+                b.weight0/=sum;b.weight1/=sum;b.weight2/=sum;b.weight3/=sum;
+                result[i]=b;
+            }
+            copy.BakeMesh(m);
+            return m;
+        }catch{UnityEngine.Object.Destroy(m);throw;}
+        finally{UnityEngine.Object.Destroy(root);}
+    }
+    Vector3[] nativeNormals;
+    void MakeHoodie(){
+        for(int i=0;i<tris.Length;i++)tris[i]=new List<int>();
+        BoneWeight[] w;var mesh=BindTop(top,out w);
+        try{
+        var joints=top.bones;
+        int[] remap=new int[joints.Length];
+        for(int i=0;i<joints.Length;i++)if(joints[i])remap[i]=Mathf.Max(0,bones.IndexOf(joints[i]));
+        var v=mesh.vertices;
+
+        nativeNormals=mesh.normals;
+        bool tucked=!Array.Exists(v,p=>p.y<.92f);
+        for(int i=0;i<v.Length;i++){
+            var p=v[i];var b=w[i];
+            b.boneIndex0=remap[b.boneIndex0];b.boneIndex1=remap[b.boneIndex1];
+            b.boneIndex2=remap[b.boneIndex2];b.boneIndex3=remap[b.boneIndex3];
+            string arm=p.x<0?"Left":"Right";
+            int upper=Slot(arm+"Arm"),lower=Slot(arm+"ForeArm");
+            bool sleeve=b.boneIndex0==upper || b.boneIndex0==lower ||
+                (b.weight1>.18f && (b.boneIndex1==upper || b.boneIndex1==lower));
+            // The original loose sleeve rim also uses secondary cloth joints.
+            sleeve |= (Mathf.Abs(p.x)>.195f && p.y>1.045f) || (Mathf.Abs(p.x)>.165f && p.y>1.112f);
+            if(sleeve){
+                Vector3 a=Joint(arm+"Arm"),e=Joint(arm+"ForeArm");
+                Vector3 dir=(e-a).normalized;
+                float along=Vector3.Dot(p-a,dir);
+                float amt=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.058f,.186f,along));
+                Vector3 line=a+dir*along;
+                Vector3 off=(p-line).normalized;
+                float elbow=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.17f,.255f,along));
+                float radius=Mathf.Lerp(.047f,.034f,elbow);
+                float beyond=Mathf.Max(0,along-(e-a).magnitude);
+                p=Vector3.Lerp(p,line+off*radius-dir*beyond*.30f,amt);
+                nativeNormals[i]=Vector3.Lerp(nativeNormals[i],off,amt).normalized;
+                if(along>.15f)b=Blend(arm+"Arm",arm+"ForeArm",elbow);
+            }
+            if(!sleeve && !tucked && p.y<1.14f && Mathf.Abs(p.x)<.235f){
+                float k=Mathf.Clamp01((1.14f-p.y)/.353f);
+                p.y+=.155f*k;
+                p.x*=1-.087f*k;
+                if(k>.47f)b=Blend("Hips","Spine1",.12f*(1-k));
+                Vector3 normal=nativeNormals[i];normal.y*=1.78f;nativeNormals[i]=normal.normalized;
+            }
+            verts.Add(p);skin.Add(b);
+        }
+        tris[Navy].AddRange(mesh.triangles);
+        chestCount=v.Length;chestCenter=1.24f;
+        }finally{UnityEngine.Object.Destroy(mesh);}
+        // Double back from the folded outer shell into the shadowed hood opening.
+        string chest=slots.ContainsKey("Character_Spine2")?"Spine2":"Spine1";
+        Func<float,BoneWeight> weight=y=>Blend("Spine1",chest,Mathf.SmoothStep(0,1,Mathf.InverseLerp(1.16f,1.36f,y)));
+        float neck=Joint("Neck").y;
+        for(int side=-1;side<=1;side+=2){
+            string s=side<0?"Left":"Right";
+            string fore=s+"ForeArm",hand=s+"Hand";
+            var el=Joint(fore);var wr=Joint(hand);
+            var axis=(wr-el).normalized;
+            var up=Vector3.Cross(Vector3.forward,axis).normalized*side;
+            var fwd=Vector3.Cross(axis,up).normalized*side;
+            Rings(32,36,(r,a)=>{
+                float t=r/31f;
+                float rad=Mathf.Lerp(.036f,.024f,t)+.002f*Mathf.Sin(t*Mathf.PI);
+                rad=Mathf.Lerp(rad,.024f,Mathf.SmoothStep(0,1,Mathf.InverseLerp(.77f,.85f,t)));
+                return Vector3.LerpUnclamped(el,wr,t-.02f*(1-t))+rad*(up*Mathf.Sin(a)+fwd*Mathf.Cos(a));
+            },(r,a)=>Blend(fore,hand,.24f*Mathf.SmoothStep(0,1,Mathf.InverseLerp(27,31,r))),(r,a)=>r>=26?Rib:Gold,side>0);
+        }
+
+        for(int side=-1;side<=1;side+=2){
+            var cords=new Vector3[24];
+            for(int r=0;r<24;r++){
+                float t=r/23f;
+                float y=Mathf.Lerp(side<0?1.246f:1.261f,1.373f,t);
+                float x=side*(.036f-.015f*t+.003f*Mathf.Sin(6*t));
+                float z=0,total=0;
+                for(int i=0;i<chestCount;i++){
+                    Vector3 q=verts[i];
+                    if(q.z<.022f)continue;
+                    float dist=(q.y-y)*(q.y-y)+(q.x-x)*(q.x-x);
+                    float wgt=Mathf.Exp(-dist/.00030f);
+                    z+=q.z*wgt;total+=wgt;
+                }
+                cords[r]=new Vector3(x,y,z/Mathf.Max(.00001f,total)+.007f);
+            }
+            Rings(24,12,(r,a)=>cords[r]+(r<3?.0034f:.0027f)*new Vector3(Mathf.Sin(a),0,Mathf.Cos(a)),(r,a)=>weight(cords[r].y),(r,a)=>r<3?Ink:Cream,false);
+        }
+        int hoodStart=verts.Count;
+        Rings(35,64,(r,a)=>{
+            float t=Mathf.Min(1,r/24f),inside=Mathf.Max(0,(r-24)/10f);
+            float x=Mathf.Sin(a),z=Mathf.Cos(a);
+            float width=.101f*Mathf.Sqrt(t)*(1.38f-.38f*t)+.012f*Mathf.Sin(t*Mathf.PI);
+            float lip=.007f*Mathf.Exp(-Mathf.Pow((r-24)/1.6f,2));
+            float depth=.042f*Mathf.Sqrt(t);
+            float y=neck-.204f+.197f*t+.024f*x*x*t+.056f*z*t-.096f*inside;
+            // Lower the neck-facing lip and lining together, keeping the hanging tip fixed.
+            float drop=.054f*Mathf.SmoothStep(0,1,Mathf.InverseLerp(-.85f,.52f,z));
+            y-=drop*t*t*(1-inside);
+            float center=-.049f-.008f*t*t;
+            return new Vector3(x*(width+lip)*(1-inside),y,center+z*(depth+lip)*(1-inside)-.008f*Mathf.Sin(t*Mathf.PI));
+        },(r,a)=>weight(neck-.204f+.197f*Mathf.Min(1,r/24f)),(r,a)=>r>25?Rib:r>=23?Cream:Gold,false);
+        // Continue the rim into a curved, piped yoke that tucks into both shoulders.
+        for(int j=0;j<=32;j++){
+            int idx=hoodStart+24*64+(j+48)%64;
+            var edge=verts[idx];
+            float lateral=Mathf.Abs(edge.x)/.108f;
+            for(int k=0;k<=8;k++){
+                float u=k/8f;
+                Vector3 q=edge+new Vector3(-edge.x*.15f*u,-(.027f+.008f*lateral)*u,
+                    (.008f+.032f*lateral)*u);
+                float bead=.003f*Mathf.Sin(u*Mathf.PI)+((k==3||k==4)?.0015f:0);
+                q+=new Vector3(Mathf.Sign(edge.x)*lateral,.65f,-.45f)*bead;
+                verts.Add(q);skin.Add(skin[idx]);
+                if(k==0||j==0)continue;
+                int h=verts.Count-1;
+                tris[k==4?Rib:k==5?Cream:Gold].AddRange(new[]{h-10,h,h-1,h-10,h-9,h});
+            }
+        }
+    }
     void Make(){
         for(int i=0;i<tris.Length;i++)tris[i]=new List<int>();
         var hip=Joint("Hips");var neck=Joint("Neck");var head=Joint("Head");
@@ -63,7 +271,6 @@ internal sealed class PenguinSuit {
         };
         Func<float,BoneWeight> tw=t=>t<.48f?Blend("Hips","Spine1",Mathf.InverseLerp(.28f,.48f,t)):Blend("Spine1","Neck",Mathf.InverseLerp(.78f,1,t)*.42f);
         Rings(33,64,(r,a)=>trunk(r/32f,a),(r,a)=>tw(r/32f),(r,a)=>Navy,false);
-        // Appliqué conforms to the fleece instead of projecting through it at the edges.
         Rings(18,60,(r,a)=>{
             float rad=(r+.01f)/17.01f,t=.47f+.305f*rad*Mathf.Cos(a);
             Vector3 q=trunk(t,.69f*rad*Mathf.Sin(a));q.z+=.009f;return q;
@@ -75,6 +282,7 @@ internal sealed class PenguinSuit {
             Rings(25,32,(r,a)=>{
                 float t=r/24f;Vector3 axis=t<.5f?el-sh:wr-el;
                 Vector3 c=t<.5f?Vector3.Lerp(sh,el,t*2):Vector3.Lerp(el,wr,2*t-1);
+
                 Vector3 up=Vector3.Cross(Vector3.forward,axis.normalized).normalized*side;
                 float rad=.058f+.013f*Mathf.Sin(Mathf.PI*t)-.019f*t;
                 // Ease the sleeve root inside the shoulder slope before expanding to sleeve width.
@@ -84,6 +292,7 @@ internal sealed class PenguinSuit {
                 if(r>=21)rad=.035f+.0015f*Mathf.Cos(16*a);
                 return c+rad*(up*Mathf.Sin(a)+Vector3.forward*Mathf.Cos(a));
             },(r,a)=>Blend(arm,fore,Mathf.InverseLerp(9,15,r)),(r,a)=>r>=22?Rib:Navy,side>0);
+
             string thigh=s+"UpLeg",shin=s+"Leg",foot=s+"Foot";
             var hi=Joint(thigh);var kn=Joint(shin);var an=Joint(foot);
             Rings(32,40,(r,a)=>{
@@ -94,6 +303,7 @@ internal sealed class PenguinSuit {
             var slipper=an+new Vector3(0,-.031f,.038f);
             Blob(slipper+Vector3.forward*.006f,new Vector3(.063f,.048f,.117f),foot,Gold,0);
         }
+
         var hc=head+new Vector3(0,.095f,-.005f);
         Rings(31,64,(r,a)=>{
             float t=r/30f,phi=Mathf.Lerp(-1.565f,.76f,t),h=Mathf.Cos(phi);
@@ -113,7 +323,129 @@ internal sealed class PenguinSuit {
         for(int i=-1;i<=1;i+=2)Blob(badge+new Vector3(i*.008f,.004f,.012f),Vector3.one*.003f,"Spine1",Ink,0);
         Blob(badge+new Vector3(0,-.001f,.014f),new Vector3(.005f,.003f,.003f),"Spine1",Gold,0);
     }
-    public void Attach(SkinnedMeshRenderer pants){
+    bool summer;
+    Vector2 skinUV;
+    void MakeSummer(){
+        for(int i=0;i<tris.Length;i++)tris[i]=new List<int>();
+        foreach(var r in host.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            if(r.sharedMesh && r.sharedMesh.name=="Body1"){baseSkin=r;break;}
+        if(!baseSkin)throw new InvalidOperationException("Summer suit requires Body1");
+        BoneWeight[] ignored;
+        var sample=BindTop(baseSkin,out ignored);
+        var uv=sample.uv;var points=sample.vertices;
+        float nearest=100f;
+        for(int i=0;i<uv.Length;i++){
+            float dist=(points[i]-new Vector3(.342f,1.145f,.031f)).sqrMagnitude;
+            if(dist<nearest){nearest=dist;skinUV=uv[i];}
+        }
+        topMesh=baseSkin.sharedMesh;
+        hands=sample;hands.bindposes=topMesh.bindposes;hands.boneWeights=ignored;
+        for(int i=0;i<points.Length;i++){
+            var p=points[i];
+            // Tuck the cut edge of the stock forearm inside the continuous arm.
+            if(Mathf.Abs(p.x)>.20f && p.y>.96f){
+                string side=p.x<0?"Left":"Right";
+                var e=Joint(side+"ForeArm");var d=Joint(side+"Hand")-e;
+                float t=Vector3.Dot(p-e,d)/d.sqrMagnitude;
+                if(t<.97f && t>-.33f){
+                    float fade=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.97f,.76f,t));
+                    Vector3 line=e+d*Mathf.Max(t,.19f);
+                    float join=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.52f,.705f,t));
+                    float radius=Mathf.Lerp(.0295f,.0165f,Mathf.SmoothStep(0,1,Mathf.InverseLerp(.23f,.94f,t)));
+                    points[i]=Vector3.Lerp(p,line+(p-e-d*t).normalized*radius*(.36f+.64f*join),fade);
+                }
+                continue;
+            }
+            if(Mathf.Abs(p.x)>.14f || p.y<1.29f)continue;
+            float k=Mathf.SmoothStep(0,1,Mathf.InverseLerp(1.416f,1.392f,p.y));
+            p.x*=1-.62f*k;p.z=Mathf.Lerp(p.z,.01f,k*.64f);
+            points[i]=p;
+        }
+        hands.vertices=points;hands.RecalculateNormals();baseSkin.sharedMesh=hands;
+        Func<float,float,float,float> ease=(v,a,b)=>Mathf.SmoothStep(0,1,Mathf.InverseLerp(a,b,v));
+        Func<float,BoneWeight> spine=y=>y<1.11f?Blend("Hips","Spine1",ease(y,.978f,1.11f)):
+            Blend("Spine1","Spine2",ease(y,1.11f,1.268f));
+        Func<float,float> edge=a=>1.298f+.032f*Mathf.Cos(a)+.009f*Mathf.Sin(a)*Mathf.Sin(a);
+        Func<float,float,Vector3> cloth=(t,a)=>{
+            float x=Mathf.Sin(a),z=Mathf.Cos(a);
+            float y=Mathf.Lerp(.952f+.012f*x*x,edge(a),t);
+            float waist=ease(y,.954f,1.132f);
+            float upper=ease(y,1.128f,1.29f);
+            float wave=.0023f*Mathf.Sin(10*a+2*t)*Mathf.Pow(1-t,2)+.0017f*Mathf.Cos(30*a)*ease(t,.86f,1f);
+            float rx=.144f-.042f*waist+.017f*upper;
+            float rz=.101f-.034f*waist+.012f*upper+.018f*Mathf.Max(z,0)*Mathf.Exp(-Mathf.Pow((y-1.258f)/.071f,2));
+            return new Vector3(x*(rx+wave),y,.008f+z*(rz+wave));
+        };
+        Rings(39,96,(r,a)=>cloth(r/38f,a),(r,a)=>spine(cloth(r/38f,a).y),(r,a)=>r==1?Rib:Navy,false);
+        Rings(6,128,(r,a)=>{
+            var q=cloth(1,a);float t=r/5f;
+            q.y+=t*(.009f+.0024f*Mathf.Sin(32*a))-.003f;
+            return q+new Vector3(Mathf.Sin(a),0,Mathf.Cos(a))*(.002f+.002f*t);
+        },(r,a)=>spine(edge(a)),(r,a)=>r==1?Rib:Cream,false);
+        // Neck and shoulder transition underneath the binding.
+        Func<float,float,Vector3> shoulder=(t,a)=>{
+            float x=Mathf.Sin(a),z=Mathf.Cos(a);
+            float y=Mathf.Lerp(edge(a)-.032f,1.412f-.014f*x*x,t);
+            float roll=ease(t,.60f,1.01f);
+            float rx=.113f+.009f*Mathf.Sin(t*3.14f)-.088f*ease(t,.61f,1.04f);
+            float rz=.069f-.023f*t-.023f*roll;
+            return new Vector3(rx*x,y,.010f+rz*z);
+        };
+        Rings(49,96,(r,a)=>shoulder(r/48f,a),(r,a)=>Blend("Spine2","Neck",.18f*ease(r,38,48)),(r,a)=>Ink,false);
+        for(int side=-1;side<=1;side+=2){
+            int sign=side;
+            string arm=(side<0?"Left":"Right")+"Arm",fore=(side<0?"Left":"Right")+"ForeArm";
+            var sh=Joint(arm);var el=Joint(fore);
+            Vector3 wrist=Joint((side<0?"Left":"Right")+"Hand");
+            // A single strip from clavicle to distal forearm, with a rounded deltoid.
+            Vector3 start=new Vector3(sign*.049f,1.357f,.012f);
+            Vector3 end=Vector3.Lerp(sh,el,.31f);
+            Vector3 handleA=start+new Vector3(sign*.059f,.004f,.002f);
+            Vector3 handleB=end-(el-sh)*.18f;
+            Func<float,Vector3> path=u=>{
+                if(u<.31f){
+                    float t=(u+.24f)/.55f,v=1-t;
+                    return start*(v*v*v)+handleA*(3*v*v*t)+handleB*(3*v*t*t)+end*(t*t*t);
+                }
+                return el+Vector3.Lerp(el-sh,wrist-el,ease(u,.85f,1.15f))*(u-1);
+            };
+            Rings(116,48,(r,a)=>{
+                float u=r*.018f-.24f;
+                Vector3 axis=(path(u+.002f)-path(u-.002f)).normalized;
+                Vector3 up=Vector3.Cross(Vector3.forward,axis).normalized*sign;
+                Vector3 forward=Vector3.Cross(axis,up)*sign;
+                float rad=.0355f-.0078f*ease(u,.05f,.99f)
+                    +.0018f*ease(u,1,1.23f)-.013f*ease(u,1.23f,1.94f);
+                rad*=1-.55f*ease(u,1.681f,1.83f);
+                return path(u)+rad*(up*Mathf.Sin(a)+forward*Mathf.Cos(a));
+            },(r,a)=>{
+                float u=r*.018f-.24f;
+                return u<.5f?Blend("Spine2",arm,ease(u,-.22f,.26f)):Blend(arm,fore,ease(u,.82f,1.18f));
+            },(r,a)=>Ink,sign>0);
+            Func<float,Vector3> strap=t=>{
+                var f=cloth(1,sign*.715f);var b=cloth(1,sign*(Mathf.PI-.69f));
+                float a=t*Mathf.PI;
+                float c=Mathf.Cos(a),s=Mathf.Sin(a);
+                var q=Vector3.Lerp(f,b,(1-c)*.5f);
+                q.y+=s*(.090f-.018f*c);
+                q.x-=sign*.003f*s;
+                q.z+=.006f*s+.006f*Mathf.Sin(2*a);
+                return q;
+            };
+            Rings(45,12,(r,a)=>{
+                float t=r/44f;
+                Vector3 tangent=strap(Mathf.Min(1,t+.01f))-strap(Mathf.Max(0,t-.01f));
+                return strap(t)+Vector3.right*(.0044f*Mathf.Sin(a))+Vector3.Cross(Vector3.right,tangent.normalized)*(.0019f*Mathf.Cos(a));
+            },(r,a)=>spine(strap(r/44f).y),(r,a)=>Mathf.Abs(Mathf.Sin(a))>.87f?Cream:Rib,false);
+        }
+        var bow=cloth(1,0)+Vector3.forward*.005f;
+        for(int i=-1;i<=1;i+=2)Blob(bow+new Vector3(.011f*i,0,0),new Vector3(.011f,.005f,.0028f),"Spine2",Cream,16*i);
+        Blob(bow,new Vector3(.004f,.004f,.004f),"Spine2",Gold,0);
+    }
+
+    public void Attach(SkinnedMeshRenderer pants,bool topOnly=false,bool light=false){
+        summer=light;
+        hoodie=topOnly;
         basePants=pants;host=pants.transform.parent;
         foreach(var r in host.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             if(r.sharedMesh && (r.sharedMesh.name=="Top2"||r.sharedMesh.name=="Top3")){top=r;break;}
@@ -123,29 +455,69 @@ internal sealed class PenguinSuit {
             foreach(var r in pants.transform.root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
                 if(r.sharedMesh && Array.IndexOf(r.bones,bones[Slot("Hips")])>=0)AddSkeleton(r);
         }
-        Make();
-        var palette=Palette(); mats=new Material[5];
+        if(summer)MakeSummer();
+        else if(hoodie){
+            try{MakeHoodie();}
+            catch(Exception ex){Debug.LogWarning("Hoodie fit skipped "+ex);top=null;return;}
+        }else Make();
+        var palette=summer?new[]{new Color(.665f,.768f,.91f),new Color(.88f,.924f,1),new Color(.98f,.87f,.61f),Color.white,new Color(.50f,.608f,.77f)}:hoodie?new[]{Color.white,new Color(.97f,.96f,.93f),new Color(.79f,.80f,.82f),new Color(.30f,.32f,.38f),new Color(.68f,.70f,.74f)}:Palette(); mats=new Material[5];
         var shader=Shader.Find("Universal Render Pipeline/Lit")??Shader.Find("Standard");
         for(int i=0;i<5;i++){
+            if(summer && i==Ink){mats[i]=new Material(baseSkin.sharedMaterial);continue;}
             mats[i]=new Material(shader);mats[i].color=palette[i];
             if(mats[i].HasProperty("_BaseColor"))mats[i].SetColor("_BaseColor",palette[i]);
             if(mats[i].HasProperty("_Smoothness"))mats[i].SetFloat("_Smoothness",.13f);
             if(mats[i].HasProperty("_Cull"))mats[i].SetFloat("_Cull",0);
         }
-        suit=new Mesh{name="Penguin fleece onesie"};suit.SetVertices(verts);suit.boneWeights=skin.ToArray();
+        suit=new Mesh{name=summer?"Summer cami":hoodie?"Saturn hoodie":"Penguin fleece onesie"};suit.SetVertices(verts);suit.boneWeights=skin.ToArray();
         suit.bindposes=poses.ToArray();suit.subMeshCount=5;
         for(int i=0;i<5;i++)suit.SetTriangles(tris[i],i);
-        suit.RecalculateNormals();suit.RecalculateBounds();
-        var holder=new GameObject("企鹅连体睡衣");holder.layer=pants.gameObject.layer;holder.transform.SetParent(pants.transform,false);
+        if(hoodie){
+            print=SaturnPrint();
+            var uv=new Vector2[verts.Count];
+            for(int i=0;i<chestCount;i++){
+                Vector3 p=verts[i];
+                uv[i]=new Vector2(.5f+p.x/.162f,p.z<.01f?1.6f:.5f+(p.y-chestCenter)/.162f);
+            }
+            suit.uv=uv;mats[Navy].SetTexture(mats[Navy].HasProperty("_BaseMap")?"_BaseMap":"_MainTex",print);
+        }
+        if(summer){var map=new Vector2[verts.Count];for(int i=0;i<map.Length;i++)map[i]=skinUV;suit.uv=map;}
+        suit.RecalculateNormals();
+        if(hoodie){
+            var normals=suit.normals;
+            Array.Copy(nativeNormals,normals,chestCount);
+            suit.normals=normals;
+        }
+        suit.RecalculateBounds();
+        var holder=new GameObject(summer?"雾蓝清凉睡衣":hoodie?"浅灰土星卫衣":"企鹅连体睡衣");holder.layer=pants.gameObject.layer;holder.transform.SetParent(pants.transform,false);
         body=holder.AddComponent<SkinnedMeshRenderer>();body.sharedMesh=suit;body.sharedMaterials=mats;
         body.bones=bones.ToArray();body.rootBone=pants.rootBone;body.localBounds=suit.bounds;body.updateWhenOffscreen=true;
         // The base body contains both the hands and covered torso polygons.
         // Preserve exposed extremities while keeping the original asset for restoration.
         Mask(top);
+        if(summer)return;
         foreach(var candidate in host.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             if(candidate.sharedMesh && candidate.sharedMesh.name=="Body1"){baseSkin=candidate;break;}
         if(baseSkin){
-            topMesh=baseSkin.sharedMesh;hands=UnityEngine.Object.Instantiate(topMesh);
+            topMesh=baseSkin.sharedMesh;
+            if(hoodie){
+                BoneWeight[] bw;
+                hands=BindTop(baseSkin,out bw);
+                hands.bindposes=topMesh.bindposes;hands.boneWeights=bw;
+                var points=hands.vertices;
+                for(int i=0;i<points.Length;i++){
+                    var p=points[i];
+                    string side=p.x<0?"Left":"Right";
+                    Vector3 e=Joint(side+"ForeArm"),d=Joint(side+"Hand")-e;
+                    float t=Vector3.Dot(p-e,d)/d.sqrMagnitude;
+                    if(Mathf.Abs(p.x)<.206f || t>1.005f)continue;
+                    Vector3 line=e+d*t;
+                    float amt=Mathf.SmoothStep(0,1,Mathf.InverseLerp(1.005f,.91f,t));
+                    points[i]=Vector3.Lerp(p,line+Vector3.ClampMagnitude(p-line,.017f),amt);
+                }
+                hands.vertices=points;baseSkin.sharedMesh=hands;return;
+            }
+            hands=UnityEngine.Object.Instantiate(topMesh);
             var weights=hands.boneWeights;var joints=baseSkin.bones;
             var keep=new bool[weights.Length];
             for(int i=0;i<keep.Length;i++){
@@ -159,12 +531,13 @@ internal sealed class PenguinSuit {
             }
             baseSkin.sharedMesh=hands;
         }
-        Mask(pants);Tick();
+        if(!hoodie){Mask(pants);Tick();}
     }
     void Mask(Renderer r){if(!masks.ContainsKey(r))masks.Add(r,r.forceRenderingOff);if(!shadows.ContainsKey(r))shadows.Add(r,r.shadowCastingMode);r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;r.forceRenderingOff=true;}
     public void Tick(){
         if(!host || Time.unscaledTime<nextMask)return;
         nextMask=Time.unscaledTime+.25f;
+        if(hoodie || summer){if(top)Mask(top);return;}
         foreach(var r in basePants.transform.root.GetComponentsInChildren<SkinnedMeshRenderer>(true)){
             if(r.sharedMesh && (r.sharedMesh.name=="Socks"||r.name.StartsWith("Fitting ")))Mask(r);
         }
@@ -174,6 +547,7 @@ internal sealed class PenguinSuit {
         foreach(var e in masks)if(e.Key)e.Key.forceRenderingOff=e.Value;
         if(baseSkin && hands && baseSkin.sharedMesh==hands)baseSkin.sharedMesh=topMesh;
         if(body){body.enabled=false;UnityEngine.Object.Destroy(body.gameObject);}
+        if(print)UnityEngine.Object.Destroy(print);
         if(hands)UnityEngine.Object.Destroy(hands);if(suit)UnityEngine.Object.Destroy(suit);
         if(mats!=null)foreach(var m in mats)if(m)UnityEngine.Object.Destroy(m);
     }

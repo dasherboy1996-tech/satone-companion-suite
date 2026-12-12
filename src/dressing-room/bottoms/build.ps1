@@ -7,7 +7,7 @@ foreach($style in 'Shorts','Skirt','Denim','Bloomers','Stripe','Liner','CuffTall
 node "$PSScriptRoot/stocking-model.cjs"
 if($LASTEXITCODE){throw 'Footwear generation failed'}
 $managed=Join-Path $GameRoot 'Chill With You_Data/Managed'
-$refs=@('netstandard','UnityEngine','UnityEngine.CoreModule','UnityEngine.AnimationModule','UnityEngine.UI','UnityEngine.UIModule')|ForEach-Object{ '/reference:'+(Join-Path $managed "$_.dll") }
+$refs=@('netstandard','UnityEngine','UnityEngine.CoreModule','UnityEngine.AnimationModule','UnityEngine.PhysicsModule','UnityEngine.UI','UnityEngine.UIModule')|ForEach-Object{ '/reference:'+(Join-Path $managed "$_.dll") }
 $refs+='/reference:'+(Join-Path $GameRoot 'BepInEx/core/BepInEx.dll')
 $csc=Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
 $pieces=@("LegTall","LegWhite","LegContinuousBare","CuffTall","CuffWhite","CuffContinuousBare","Stripe","Liner","Denim","Bloomers") | ForEach-Object { "/resource:$PSScriptRoot\$_.bin,$_" }

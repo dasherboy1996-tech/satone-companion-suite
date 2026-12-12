@@ -48,7 +48,7 @@ const levels = [
   [.409, .067, -.012, .040, .043], [.440, .067, -.007, .039, .040],
   [.478, .068, .001, .035, .035], [.498, .068, .004, .037, .036],
   [.516, .069, .004, .038, .037], [.548, .070, .001, .039, .039],
-  [.600, .071, -.001, .043, .043], [.667, .073, 0, .048, .047],
+  [.600, .071, -.001, .043, .043], [.608,.0712,-.0009,.0436,.0435], [.611,.0713,-.0008,.0438,.0437], [.625,.0717,-.0006,.0449,.0445], [.629,.0719,-.0006,.0452,.0448], [.667, .073, 0, .048, .047],
   [.718, .075, .003, .053, .052], [.770, .078, .005, .056, .055],
   [.811, .079, .007, .055, .053], [.850, .081, .010, .049, .048],
   [.882, .080, .013, .041, .042], [.921, .075, .013, .028, .031],
@@ -157,6 +157,15 @@ const whiteFootLevels = [
   [.340, .067, -.013, .039, .042], [.387, .067, -.013, .040, .043],
 ];
 
+// Additional rings let the ribbed cuffs and folds follow the same shin as the hosiery.
+for (let mm = 32; mm < 387; mm += 2) {
+  const y = mm / 1000;
+  const at = whiteFootLevels.findIndex(row => row[0] >= y);
+  const low = whiteFootLevels[at - 1], high = whiteFootLevels[at];
+  if (Math.min(high[0] - y, y - low[0]) < .001) continue;
+  whiteFootLevels.splice(at, 0, low.map((value, i) =>
+    value + (high[i] - value) * (y - low[0]) / (high[0] - low[0])));
+}
 function makeWhiteFoot(side, end) {
   const { shin, thigh } = rig[side], foot = shin + 1;
   const rows = whiteFootLevels.concat(end === "shoe" ? [] : end === "cuff" ? levels.slice(0, 4) : levels);

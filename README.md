@@ -2,6 +2,12 @@
 
 面向 Windows Steam 版《放松时光：与你共享 Lo-Fi 故事》的非官方模组套件。聪音可以读到游戏状态、参与房间互动、用语音或摄像头和你通话，也可以通过已有 Coopanion 框架在手机上聊天。
 
+## 聪音的更衣室 · 雾蓝夏夜 v0.6.0
+
+新增雾蓝清凉睡衣与浅灰土星卫衣。衣柜分成上衣、下装、袜子、鞋子四栏，支持鞋袜自由搭配和长短袜叠穿。
+
+[下载 Windows 版](https://github.com/dasherboy1996-tech/satone-companion-suite/releases/tag/v0.6.0) · [试穿与安装](docs/衣装扩展.md)
+
 ## 聪音的更衣室 · 衣装扩展 v0.5.0
 
 新增百褶裙、两款短裤、企鹅连体睡衣和白蕾丝南瓜裤，更新白丝、凉鞋与裸足适配。可选更新包含游戏内床上动作试播和 Harness 星汐日记、记忆同步。[下载 Windows 更新包](https://github.com/dasherboy1996-tech/satone-companion-suite/releases/tag/v0.5.0) · [安装与使用](docs/衣装扩展.md)
