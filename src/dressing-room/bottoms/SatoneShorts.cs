@@ -8,7 +8,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Rendering;
 
-[BepInPlugin("local.satone.shorts","Satone shorts fitting","0.9.20")]
+[BepInPlugin("local.satone.shorts","Satone shorts fitting","0.9.21")]
 [DefaultExecutionOrder(30500)]
 [BepInDependency("com.chillwithyou.changeofpacecostume")]
 public sealed class SatoneShorts : BaseUnityPlugin {
@@ -392,6 +392,7 @@ public sealed class SatoneShorts : BaseUnityPlugin {
     }
 
     void LateUpdate(){
+        if(hoodie!=null)hoodie.FitStraps();
         if(!worn || drapeBones==null || worn.sharedMesh!=models[2].Mesh)return;
         // LegFit can swap in scaled skin proxies after a costume change.
         if(Time.unscaledTime>=nextRig){

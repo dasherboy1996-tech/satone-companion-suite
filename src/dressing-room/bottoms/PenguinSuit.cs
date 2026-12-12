@@ -325,6 +325,76 @@ internal sealed class PenguinSuit {
     }
     bool summer;
     Vector2 skinUV;
+    int chestStart;
+    readonly int[] armStart=new int[2],bandStart=new int[2];
+    readonly Vector3[] anchors=new Vector3[4],curve=new Vector3[45];
+    readonly float[] contact=new float[45];
+    readonly Matrix4x4[] motion=new Matrix4x4[3];
+    readonly Matrix4x4[] prior=new Matrix4x4[3];
+    int[] contactBones;
+    public void FitStraps(){
+        if(!summer || !suit || !body || !body.enabled)return;
+        int chest=Slot("Spine2");
+        if(contactBones==null)contactBones=new[]{Slot("Neck"),Slot("LeftArm"),Slot("RightArm")};
+        var inv=(bones[chest].localToWorldMatrix*poses[chest]).inverse;
+        bool dirty=false;
+        for(int i=0;i<3;i++){
+            int j=contactBones[i];
+            if(!bones[j])return;
+            motion[i]=inv*bones[j].localToWorldMatrix*poses[j];
+            for(int k=0;k<12;k++)if(Mathf.Abs(prior[i][k]-motion[i][k])>.00025f)dirty=true;
+        }
+        if(!dirty)return;
+        for(int i=0;i<3;i++)prior[i]=motion[i];
+        for(int m=0;m<2;m++){
+            int sign=m*2-1;
+            Vector3 f=anchors[m*2],b=anchors[m*2+1];
+            Vector3 origin=new Vector3(.077f*sign,1.312f,.01f);
+            float first=Mathf.Atan2(f.y-origin.y,f.z-origin.z);
+            float last=Mathf.PI+Mathf.Atan2(origin.y-b.y,origin.z-b.z);
+            Array.Clear(contact,0,45);
+            // Sample the deformed collar and deltoid in the spine's local frame.
+            for(int part=0;part<2;part++){
+                int start=part==0?chestStart:armStart[m],count=part==0?65*96:31*48;
+                var mat=motion[part==0?0:m+1];
+                for(int j=start;j<start+count;j++){
+                    var p=verts[j];
+                    if(part==0 && Mathf.Abs(p.x-origin.x)>.016f)continue;
+                    p=Vector3.LerpUnclamped(p,mat.MultiplyPoint3x4(p),skin[j].weight1)-origin;
+                    float dx=Mathf.Abs(p.x);
+                    if(dx>.012f)continue;
+                    float u=(Mathf.Atan2(p.y,p.z)-first)*44/(last-first);
+                    if(u< -8)u+=Mathf.PI*88/(last-first);
+                    int r=Mathf.RoundToInt(u);
+                    if(r<0 || r>44)continue;
+                    float dist=Mathf.Sqrt(p.y*p.y+p.z*p.z)-dx*.77f;
+                    for(int l=Mathf.Max(0,r-2);l<=Mathf.Min(44,r+2);l++)
+                        contact[l]=Mathf.Max(contact[l],dist-.0013f*(l-u)*(l-u));
+                }
+            }
+            contact[0]=(f-origin).magnitude;contact[44]=(b-origin).magnitude;
+            for(int r=1;r<44;r++)if(contact[r]<.02f){
+                int k=r+1;while(k<44 && contact[k]<.02f)k++;
+                contact[r]=Mathf.Lerp(contact[r-1],contact[k],1f/(k-r+1));
+            }
+            for(int r=0;r<45;r++){
+                float t=r/44f,a=Mathf.Lerp(first,last,t);
+                var p=origin+new Vector3(0,Mathf.Sin(a),Mathf.Cos(a))*(contact[r]+.0031f);
+                curve[r]=Vector3.Lerp(r<22?f:b,p,Mathf.Clamp01(Mathf.Min(r,44-r)/4f));
+            }
+            for(int n=0;n<4;n++)for(int r=1;r<44;r++)
+                curve[r]=.5f*curve[r]+.25f*(curve[r-1]+curve[r+1]);
+            for(int r=0;r<45;r++){
+                var tangent=(curve[Mathf.Min(44,r+1)]-curve[Mathf.Max(0,r-1)]).normalized;
+                var normal=Vector3.Cross(Vector3.right,tangent);
+                for(int j=0;j<12;j++){
+                    float a=j*Mathf.PI/6;
+                    verts[bandStart[m]+12*r+j]=curve[r]+Vector3.right*(.0044f*Mathf.Sin(a))+normal*(.0021f*Mathf.Cos(a));
+                }
+            }
+        }
+        suit.SetVertices(verts);
+    }
     void MakeSummer(){
         for(int i=0;i<tris.Length;i++)tris[i]=new List<int>();
         foreach(var r in host.GetComponentsInChildren<SkinnedMeshRenderer>(true))
@@ -357,8 +427,8 @@ internal sealed class PenguinSuit {
                 continue;
             }
             if(Mathf.Abs(p.x)>.14f || p.y<1.29f)continue;
-            float k=Mathf.SmoothStep(0,1,Mathf.InverseLerp(1.416f,1.392f,p.y));
-            p.x*=1-.62f*k;p.z=Mathf.Lerp(p.z,.01f,k*.64f);
+            float k=Mathf.SmoothStep(0,1,Mathf.InverseLerp(1.444f,1.421f,p.y));
+            p.x*=1-.82f*k;p.z=Mathf.Lerp(p.z,.015f,k*.84f);
             points[i]=p;
         }
         hands.vertices=points;hands.RecalculateNormals();baseSkin.sharedMesh=hands;
@@ -373,7 +443,7 @@ internal sealed class PenguinSuit {
             float upper=ease(y,1.128f,1.29f);
             float wave=.0023f*Mathf.Sin(10*a+2*t)*Mathf.Pow(1-t,2)+.0017f*Mathf.Cos(30*a)*ease(t,.86f,1f);
             float rx=.144f-.042f*waist+.017f*upper;
-            float rz=.101f-.034f*waist+.012f*upper+.018f*Mathf.Max(z,0)*Mathf.Exp(-Mathf.Pow((y-1.258f)/.071f,2));
+            float rz=.101f-.034f*waist+.012f*upper+.023f*Mathf.Max(z,0)*Mathf.Exp(-Mathf.Pow((y-1.282f)/.076f,2));
             return new Vector3(x*(rx+wave),y,.008f+z*(rz+wave));
         };
         Rings(39,96,(r,a)=>cloth(r/38f,a),(r,a)=>spine(cloth(r/38f,a).y),(r,a)=>r==1?Rib:Navy,false);
@@ -385,22 +455,28 @@ internal sealed class PenguinSuit {
         // Neck and shoulder transition underneath the binding.
         Func<float,float,Vector3> shoulder=(t,a)=>{
             float x=Mathf.Sin(a),z=Mathf.Cos(a);
-            float y=Mathf.Lerp(edge(a)-.032f,1.412f-.014f*x*x,t);
-            float roll=ease(t,.60f,1.01f);
-            float rx=.113f+.009f*Mathf.Sin(t*3.14f)-.088f*ease(t,.61f,1.04f);
-            float rz=.069f-.023f*t-.023f*roll;
-            return new Vector3(rx*x,y,.010f+rz*z);
+            // Ease the clavicle into a narrow neck, with a fuller front and flatter back.
+            float lift=ease(t,.31f,.82f);
+            float y=Mathf.Lerp(edge(a)-.036f,1.445f,t)-.018f*x*x*Mathf.Sin(Mathf.PI*t);
+            float rx=.108f+.008f*Mathf.Sin(t*Mathf.PI)-.082f*lift;
+            float rz=.070f-.020f*t-.023f*lift;
+            float front=Mathf.Max(0,z);
+            float arch=.016f*front*front*Mathf.Exp(-Mathf.Pow((y-1.316f)/.045f,2));
+            float collar=.0011f*front*Mathf.Exp(-Mathf.Pow((y-1.364f-.012f*x*x)/.009f,2));
+            float mid=Mathf.Lerp(.010f,.021f,ease(t,.55f,1f));
+            return new Vector3(rx*x,y,mid+rz*z+arch+collar);
         };
-        Rings(49,96,(r,a)=>shoulder(r/48f,a),(r,a)=>Blend("Spine2","Neck",.18f*ease(r,38,48)),(r,a)=>Ink,false);
+        chestStart=verts.Count;
+        Rings(65,96,(r,a)=>shoulder(r/64f,a),(r,a)=>Blend("Spine2","Neck",ease(r,41,62)),(r,a)=>Ink,false);
         for(int side=-1;side<=1;side+=2){
             int sign=side;
             string arm=(side<0?"Left":"Right")+"Arm",fore=(side<0?"Left":"Right")+"ForeArm";
             var sh=Joint(arm);var el=Joint(fore);
             Vector3 wrist=Joint((side<0?"Left":"Right")+"Hand");
             // A single strip from clavicle to distal forearm, with a rounded deltoid.
-            Vector3 start=new Vector3(sign*.049f,1.357f,.012f);
+            Vector3 start=new Vector3(sign*.038f,1.355f,.015f);
             Vector3 end=Vector3.Lerp(sh,el,.31f);
-            Vector3 handleA=start+new Vector3(sign*.059f,.004f,.002f);
+            Vector3 handleA=start+new Vector3(sign*.068f,.003f,.002f);
             Vector3 handleB=end-(el-sh)*.18f;
             Func<float,Vector3> path=u=>{
                 if(u<.31f){
@@ -409,6 +485,7 @@ internal sealed class PenguinSuit {
                 }
                 return el+Vector3.Lerp(el-sh,wrist-el,ease(u,.85f,1.15f))*(u-1);
             };
+            int index=(side+1)/2;armStart[index]=verts.Count;
             Rings(116,48,(r,a)=>{
                 float u=r*.018f-.24f;
                 Vector3 axis=(path(u+.002f)-path(u-.002f)).normalized;
@@ -427,11 +504,12 @@ internal sealed class PenguinSuit {
                 float a=t*Mathf.PI;
                 float c=Mathf.Cos(a),s=Mathf.Sin(a);
                 var q=Vector3.Lerp(f,b,(1-c)*.5f);
-                q.y+=s*(.090f-.018f*c);
+                q.y+=s*(.089f-.018f*c);
                 q.x-=sign*.003f*s;
-                q.z+=.006f*s+.006f*Mathf.Sin(2*a);
+                q.z+=.007f*s+.007f*Mathf.Sin(2*a);
                 return q;
             };
+            bandStart[index]=verts.Count;anchors[index*2]=strap(0);anchors[index*2+1]=strap(1);
             Rings(45,12,(r,a)=>{
                 float t=r/44f;
                 Vector3 tangent=strap(Mathf.Min(1,t+.01f))-strap(Mathf.Max(0,t-.01f));
