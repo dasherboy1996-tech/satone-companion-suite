@@ -8,7 +8,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Rendering;
 
-[BepInPlugin("local.satone.shorts","Satone shorts fitting","0.9.21")]
+[BepInPlugin("local.satone.shorts","Satone shorts fitting","0.9.22")]
 [DefaultExecutionOrder(30500)]
 [BepInDependency("com.chillwithyou.changeofpacecostume")]
 public sealed class SatoneShorts : BaseUnityPlugin {

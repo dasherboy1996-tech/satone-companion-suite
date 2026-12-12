@@ -329,27 +329,27 @@ internal sealed class PenguinSuit {
     readonly int[] armStart=new int[2],bandStart=new int[2];
     readonly Vector3[] anchors=new Vector3[4],curve=new Vector3[45];
     readonly float[] contact=new float[45];
-    readonly Matrix4x4[] motion=new Matrix4x4[3];
-    readonly Matrix4x4[] prior=new Matrix4x4[3];
+    readonly Matrix4x4[] motion=new Matrix4x4[5];
+    readonly Matrix4x4[] prior=new Matrix4x4[5];
     int[] contactBones;
     public void FitStraps(){
         if(!summer || !suit || !body || !body.enabled)return;
         int chest=Slot("Spine2");
-        if(contactBones==null)contactBones=new[]{Slot("Neck"),Slot("LeftArm"),Slot("RightArm")};
+        if(contactBones==null)contactBones=new[]{Slot("Neck"),Slot("LeftArm"),Slot("RightArm"),Slot("LeftShoulder"),Slot("RightShoulder")};
         var inv=(bones[chest].localToWorldMatrix*poses[chest]).inverse;
         bool dirty=false;
-        for(int i=0;i<3;i++){
+        for(int i=0;i<5;i++){
             int j=contactBones[i];
             if(!bones[j])return;
             motion[i]=inv*bones[j].localToWorldMatrix*poses[j];
             for(int k=0;k<12;k++)if(Mathf.Abs(prior[i][k]-motion[i][k])>.00025f)dirty=true;
         }
         if(!dirty)return;
-        for(int i=0;i<3;i++)prior[i]=motion[i];
+        for(int i=0;i<5;i++)prior[i]=motion[i];
         for(int m=0;m<2;m++){
             int sign=m*2-1;
             Vector3 f=anchors[m*2],b=anchors[m*2+1];
-            Vector3 origin=new Vector3(.077f*sign,1.312f,.01f);
+            Vector3 origin=new Vector3(.081f*sign,1.312f,.01f);
             float first=Mathf.Atan2(f.y-origin.y,f.z-origin.z);
             float last=Mathf.PI+Mathf.Atan2(origin.y-b.y,origin.z-b.z);
             Array.Clear(contact,0,45);
@@ -360,7 +360,10 @@ internal sealed class PenguinSuit {
                 for(int j=start;j<start+count;j++){
                     var p=verts[j];
                     if(part==0 && Mathf.Abs(p.x-origin.x)>.016f)continue;
-                    p=Vector3.LerpUnclamped(p,mat.MultiplyPoint3x4(p),skin[j].weight1)-origin;
+                    var w=skin[j];
+                    Vector3 pa=part==1 && w.boneIndex0==contactBones[m+3]?motion[m+3].MultiplyPoint3x4(p):p;
+                    var mb=part==1 && w.boneIndex1==contactBones[m+3]?motion[m+3]:mat;
+                    p=Vector3.LerpUnclamped(pa,mb.MultiplyPoint3x4(p),w.weight1)-origin;
                     float dx=Mathf.Abs(p.x);
                     if(dx>.012f)continue;
                     float u=(Mathf.Atan2(p.y,p.z)-first)*44/(last-first);
@@ -379,8 +382,8 @@ internal sealed class PenguinSuit {
             }
             for(int r=0;r<45;r++){
                 float t=r/44f,a=Mathf.Lerp(first,last,t);
-                var p=origin+new Vector3(0,Mathf.Sin(a),Mathf.Cos(a))*(contact[r]+.0031f);
-                curve[r]=Vector3.Lerp(r<22?f:b,p,Mathf.Clamp01(Mathf.Min(r,44-r)/4f));
+                var p=origin+new Vector3(0,Mathf.Sin(a),Mathf.Cos(a))*(contact[r]+.0038f);
+                curve[r]=Vector3.Lerp(r<22?f:b,p,Mathf.Clamp01(Mathf.Min(r,44-r)/3f));
             }
             for(int n=0;n<4;n++)for(int r=1;r<44;r++)
                 curve[r]=.5f*curve[r]+.25f*(curve[r-1]+curve[r+1]);
@@ -410,8 +413,30 @@ internal sealed class PenguinSuit {
         }
         topMesh=baseSkin.sharedMesh;
         hands=sample;hands.bindposes=topMesh.bindposes;hands.boneWeights=ignored;
+        int spineIndex=Array.IndexOf(baseSkin.bones,bones[Slot("Spine2")]);
         for(int i=0;i<points.Length;i++){
             var p=points[i];
+            // Roll only the hidden cut margins inwards. Preserve the native neck and clavicles.
+            if(Mathf.Abs(p.x)<.12f && p.y>1.30f && p.y<1.413f){
+                float margin=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.053f,.087f,Mathf.Abs(p.x)));
+                // Keep the buried outer edge aligned with the shared shoulder base when the head tilts.
+
+                if(spineIndex>=0 && Mathf.Abs(p.x)>.055f){
+                    var w=ignored[i];
+                    float k=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.055f,.071f,Mathf.Abs(p.x)));
+                    w.weight0*=1-k;w.weight1*=1-k;w.weight2*=1-k;
+                    w.boneIndex3=spineIndex;w.weight3=1-w.weight0-w.weight1-w.weight2;
+                    ignored[i]=w;
+                }
+                float lower=Mathf.SmoothStep(0,1,Mathf.InverseLerp(1.354f,1.338f,p.y));
+                p.x*=1-.13f*margin;
+                p.y-=.015f*margin;
+                p.z=Mathf.Lerp(p.z,.012f,Mathf.Max(.56f*margin,.19f*lower));
+                // Trim the back-facing T-shirt allowance inside the shoulder blade surface.
+                float backLimit=-.021f-.009f*Mathf.Clamp01((1.402f-p.y)/.034f);
+                p.z=Mathf.Max(p.z,backLimit);
+                points[i]=p;
+            }
             // Tuck the cut edge of the stock forearm inside the continuous arm.
             if(Mathf.Abs(p.x)>.20f && p.y>.96f){
                 string side=p.x<0?"Left":"Right";
@@ -426,12 +451,14 @@ internal sealed class PenguinSuit {
                 }
                 continue;
             }
-            if(Mathf.Abs(p.x)>.14f || p.y<1.29f)continue;
-            float k=Mathf.SmoothStep(0,1,Mathf.InverseLerp(1.444f,1.421f,p.y));
-            p.x*=1-.82f*k;p.z=Mathf.Lerp(p.z,.015f,k*.84f);
-            points[i]=p;
         }
-        hands.vertices=points;hands.RecalculateNormals();baseSkin.sharedMesh=hands;
+        hands.boneWeights=ignored;
+        var norm=hands.normals;
+        hands.vertices=points;hands.RecalculateNormals();
+        var nrm=hands.normals;
+        for(int i=0;i<points.Length;i++)if(Mathf.Abs(points[i].x)<.20f)nrm[i]=norm[i];
+        hands.normals=nrm;
+        baseSkin.sharedMesh=hands;
         Func<float,float,float,float> ease=(v,a,b)=>Mathf.SmoothStep(0,1,Mathf.InverseLerp(a,b,v));
         Func<float,BoneWeight> spine=y=>y<1.11f?Blend("Hips","Spine1",ease(y,.978f,1.11f)):
             Blend("Spine1","Spine2",ease(y,1.11f,1.268f));
@@ -455,35 +482,29 @@ internal sealed class PenguinSuit {
         // Neck and shoulder transition underneath the binding.
         Func<float,float,Vector3> shoulder=(t,a)=>{
             float x=Mathf.Sin(a),z=Mathf.Cos(a);
-            // Ease the clavicle into a narrow neck, with a fuller front and flatter back.
-            float lift=ease(t,.31f,.82f);
-            float y=Mathf.Lerp(edge(a)-.036f,1.445f,t)-.018f*x*x*Mathf.Sin(Mathf.PI*t);
-            float rx=.108f+.008f*Mathf.Sin(t*Mathf.PI)-.082f*lift;
-            float rz=.070f-.020f*t-.023f*lift;
-            float front=Mathf.Max(0,z);
-            float arch=.016f*front*front*Mathf.Exp(-Mathf.Pow((y-1.316f)/.045f,2));
-            float collar=.0011f*front*Mathf.Exp(-Mathf.Pow((y-1.364f-.012f*x*x)/.009f,2));
-            float mid=Mathf.Lerp(.010f,.021f,ease(t,.55f,1f));
-            return new Vector3(rx*x,y,mid+rz*z+arch+collar);
+            float y=Mathf.Lerp(edge(a)-.035f,1.370f-.006f*z+.042f*Mathf.Max(-z,0),t);
+            float rx=.111f-.049f*ease(t,.51f,1)-.039f*ease(t,.65f,1)*Mathf.Max(-z,0);
+            float rz=.073f-.031f*ease(t,.35f,1)+.001f*Mathf.Max(z,0)*Mathf.Sin(t*Mathf.PI)-.021f*Mathf.Max(-z,0)*ease(t,.83f,1);
+            return new Vector3(rx*x,y,.011f+rz*z+.014f*Mathf.Max(z,0)*(1-t));
         };
         chestStart=verts.Count;
-        Rings(65,96,(r,a)=>shoulder(r/64f,a),(r,a)=>Blend("Spine2","Neck",ease(r,41,62)),(r,a)=>Ink,false);
+        Rings(65,96,(r,a)=>shoulder(r/64f,a),(r,a)=>Blend("Spine2","Neck",.58f*ease(r,49,64)*Mathf.Max(-Mathf.Cos(a),0)),(r,a)=>Ink,false);
         for(int side=-1;side<=1;side+=2){
             int sign=side;
             string arm=(side<0?"Left":"Right")+"Arm",fore=(side<0?"Left":"Right")+"ForeArm";
             var sh=Joint(arm);var el=Joint(fore);
             Vector3 wrist=Joint((side<0?"Left":"Right")+"Hand");
             // A single strip from clavicle to distal forearm, with a rounded deltoid.
-            Vector3 start=new Vector3(sign*.038f,1.355f,.015f);
-            Vector3 end=Vector3.Lerp(sh,el,.31f);
-            Vector3 handleA=start+new Vector3(sign*.068f,.003f,.002f);
+            Vector3 start=new Vector3(sign*.039f,1.363f,.010f);
+            Vector3 end=Vector3.Lerp(sh,el,.31f)-new Vector3(sign*.008f,-.003f,.003f);
+            Vector3 handleA=start+new Vector3(sign*.057f,-.008f,.005f);
             Vector3 handleB=end-(el-sh)*.18f;
             Func<float,Vector3> path=u=>{
                 if(u<.31f){
                     float t=(u+.24f)/.55f,v=1-t;
                     return start*(v*v*v)+handleA*(3*v*v*t)+handleB*(3*v*t*t)+end*(t*t*t);
                 }
-                return el+Vector3.Lerp(el-sh,wrist-el,ease(u,.85f,1.15f))*(u-1);
+                return el+Vector3.Lerp((el-end)/.69f,wrist-el,ease(u,.85f,1.15f))*(u-1);
             };
             int index=(side+1)/2;armStart[index]=verts.Count;
             Rings(116,48,(r,a)=>{
@@ -491,16 +512,16 @@ internal sealed class PenguinSuit {
                 Vector3 axis=(path(u+.002f)-path(u-.002f)).normalized;
                 Vector3 up=Vector3.Cross(Vector3.forward,axis).normalized*sign;
                 Vector3 forward=Vector3.Cross(axis,up)*sign;
-                float rad=.0355f-.0078f*ease(u,.05f,.99f)
+                float rad=.0345f-.0035f*ease(u,-.10f,.33f)-.0033f*ease(u,.38f,.99f)
                     +.0018f*ease(u,1,1.23f)-.013f*ease(u,1.23f,1.94f);
                 rad*=1-.55f*ease(u,1.681f,1.83f);
                 return path(u)+rad*(up*Mathf.Sin(a)+forward*Mathf.Cos(a));
             },(r,a)=>{
                 float u=r*.018f-.24f;
-                return u<.5f?Blend("Spine2",arm,ease(u,-.22f,.26f)):Blend(arm,fore,ease(u,.82f,1.18f));
+                return u<.5f?Blend("Spine2",arm,ease(u,-.16f,.30f)):Blend(arm,fore,ease(u,.82f,1.18f));
             },(r,a)=>Ink,sign>0);
             Func<float,Vector3> strap=t=>{
-                var f=cloth(1,sign*.715f);var b=cloth(1,sign*(Mathf.PI-.69f));
+                var f=cloth(1,sign*.72f);var b=cloth(1,sign*(Mathf.PI-.77f));
                 float a=t*Mathf.PI;
                 float c=Mathf.Cos(a),s=Mathf.Sin(a);
                 var q=Vector3.Lerp(f,b,(1-c)*.5f);
