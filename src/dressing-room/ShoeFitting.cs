@@ -1,11 +1,11 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Collections.Generic;
 using System.Text;
 using BepInEx;
 using UnityEngine;
 
-[BepInPlugin("local.satone.shoetryon","Satone shoe fitting","1.1.1")]
+[BepInPlugin("local.satone.shoetryon","Satone shoe fitting","1.1.2")]
 public class ShoeFitting : BaseUnityPlugin {
     SkinnedMeshRenderer source;
     Mesh sourceMesh;
@@ -18,8 +18,8 @@ public class ShoeFitting : BaseUnityPlugin {
     bool shot;
     BepInEx.Configuration.ConfigEntry<int> selection;
     GameObject row, secondRow, thirdRow;
-    readonly UnityEngine.UI.Button[] choices=new UnityEngine.UI.Button[9];
-    readonly string[] labels={"不穿鞋","玛丽珍","帆布鞋","马丁靴","凉鞋","老爹鞋","","便士乐福鞋"};
+    readonly UnityEngine.UI.Button[] choices=new UnityEngine.UI.Button[10];
+    readonly string[] labels={"不穿鞋","玛丽珍","帆布鞋","马丁靴","凉鞋","老爹鞋","","便士乐福鞋","","\u7cfb\u5e26\u9a91\u58eb\u957f\u9774"};
     readonly string[] longLabels={"无长袜","原装黑长袜","白丝","长白袜","黑过膝袜","白过膝袜"};
     readonly string[] shortLabels={"无短袜","玛丽珍短袜","帆布鞋短袜","马丁靴短袜","泡泡袜","运动短袜","蕾丝短白袜"};
     BepInEx.Configuration.ConfigEntry<int> longSock,shortSock;
@@ -32,7 +32,7 @@ public class ShoeFitting : BaseUnityPlugin {
     BaseUnityPlugin bottoms;
     System.Reflection.PropertyInfo continuousLegs;
     string Folder {get{return Path.GetDirectoryName(Info.Location);}}
-    static readonly string[] ModelNames={"","Pair","Canvas","Boots","SandalsWhite","Retro","WhiteStockings","Loafers","Barefoot"};
+    static readonly string[] ModelNames={"","Pair","Canvas","Boots","SandalsWhite","Retro","WhiteStockings","Loafers","Barefoot","Rider"};
     string ModelName {get{return selection.Value==0?FootModel:ModelNames[selection.Value];}}
     BepInEx.Configuration.ConfigEntry<string> footwearDay;
     BepInEx.Configuration.ConfigEntry<bool> dailyEnabled;
@@ -55,10 +55,10 @@ public class ShoeFitting : BaseUnityPlugin {
     void Awake(){
         footwearDay=Config.Bind("Footwear","LastChoice","","Date and source of today's footwear.");
         dailyEnabled=Config.Bind("Footwear","DailyChoice",true,"Choose a different pair once each local day.");
-        selection=Config.Bind("Footwear","Style",2,"0 no shoes, 1 Mary Janes, 2 canvas, 3 boots, 4 sandals, 5 retro, 7 loafers");
-        int previous=Mathf.Clamp(selection.Value,0,8);
-        longSock=Config.Bind("Footwear","LongSock",new[]{1,0,0,1,2,0,2,0,0}[previous],"0 off, 1 black, 2 tights, 3 white, 4 black over-knee, 5 white over-knee");
-        shortSock=Config.Bind("Footwear","ShortSock",new[]{0,1,2,0,0,5,0,4,0}[previous],"0 off, 1 Mary Jane, 2 canvas, 3 boot, 4 slouch, 5 sport, 6 white lace");
+        selection=Config.Bind("Footwear","Style",2,"0 no shoes, 1 Mary Janes, 2 canvas, 3 boots, 4 sandals, 5 retro, 7 loafers, 9 tall riding boots");
+        int previous=Mathf.Clamp(selection.Value,0,9);
+        longSock=Config.Bind("Footwear","LongSock",new[]{1,0,0,1,2,0,2,0,0,1}[previous],"0 off, 1 black, 2 tights, 3 white, 4 black over-knee, 5 white over-knee");
+        shortSock=Config.Bind("Footwear","ShortSock",new[]{0,1,2,0,0,5,0,4,0,0}[previous],"0 off, 1 Mary Jane, 2 canvas, 3 boot, 4 slouch, 5 sport, 6 white lace");
         longSock.Value=Mathf.Clamp(longSock.Value,0,5);
         shortSock.Value=Mathf.Clamp(shortSock.Value,0,6);
         selection.Value=previous==6 || previous==8?0:previous;
@@ -76,7 +76,7 @@ public class ShoeFitting : BaseUnityPlugin {
         if(options.Count>0){int choice=footwearDay.Value.Length==0 && options.Contains(7)?7:options[random.Next(options.Count)]; ApplyStyle(choice,true);}
     }
     void ApplyStyle(int style,bool automatic){
-        if(style<0 || style>=labels.Length || style==6)return;
+        if(style<0 || style>=labels.Length || style==6 || style==8)return;
         Clear();
         Config.SaveOnConfigSet=false;
         try{
@@ -119,7 +119,7 @@ public class ShoeFitting : BaseUnityPlugin {
                         else thirdRow=holder.gameObject;
                         holder.SetSiblingIndex(row.transform.GetSiblingIndex()+i/3);
                     }
-                    if(i==6)continue;
+                    if(i==6 || i==8)continue;
                     int index=i;
                     var btn=(UnityEngine.UI.Button)makeButton.Invoke(null,new object[]{holder,"Shoe"+i,36f,16,labels[i],true,new Color(.16f,.20f,.26f,.96f),Color.white,new Color(.40f,.52f,.59f)});
                     choices[i]=btn;
@@ -419,6 +419,7 @@ public class ShoeFitting : BaseUnityPlugin {
                 extra=(.002f+flare*(.005f+.0025f*Mathf.Cos(12*a)))*Mathf.SmoothStep(0,1,Mathf.InverseLerp(hem+.002f,hem-.002f,y));
             }
             if((inner==1 || inner>=3) && y>knee-.018f && y<knee)extra=.0018f;
+            if(selection.Value==9)extra*=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.440f,.457f,y));
             v[i].x+=Mathf.Sign(v[i].x)*extra*Mathf.Sin(a);
             v[i].z+=extra*Mathf.Cos(a);
         }
@@ -479,6 +480,11 @@ public class ShoeFitting : BaseUnityPlugin {
                 var mat=new Material(shader);owned.Add(mat); mat.color=color;
                 if(mat.HasProperty("_EmissionColor")){mat.EnableKeyword("_EMISSION");mat.SetColor("_EmissionColor",color.linear*.065f);} if(mat.HasProperty("_BaseColor"))mat.SetColor("_BaseColor",color);
                 mat.SetFloat("_Smoothness",name.Contains("White_hosiery")?.09f:name.Contains("sock")?.12f:.36f);
+                if(model=="Rider"){
+                    bool hardware=name.Contains("hardware") || name.Contains("eyelets") || name.Contains("pin");
+                    if(mat.HasProperty("_Metallic"))mat.SetFloat("_Metallic",hardware?.52f:0);
+                    mat.SetFloat("_Smoothness",hardware?.49f:name.Contains("laces")?.13f:.31f);
+                }
                 if(name.EndsWith("_Bare_foot"))FinishSkin(v,m,mat,color);
                 if(name.Contains("_Nail_"))FinishNail(v,m,mat,color);
                 if(name.EndsWith("_White_hosiery")){
@@ -560,3 +566,16 @@ public class ShoeFitting : BaseUnityPlugin {
         }finally{RenderTexture.active=prior;cam.targetTexture=null;RenderTexture.ReleaseTemporary(rt);Destroy(image);Destroy(tmp);Destroy(camGo);}
     }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+

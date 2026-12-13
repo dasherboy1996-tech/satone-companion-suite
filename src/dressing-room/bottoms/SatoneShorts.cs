@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Collections.Generic;
 using System.Reflection;
@@ -8,7 +8,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Rendering;
 
-[BepInPlugin("local.satone.shorts","Satone shorts fitting","0.9.22")]
+[BepInPlugin("local.satone.shorts","Satone shorts fitting","0.11.3")]
 [DefaultExecutionOrder(30500)]
 [BepInDependency("com.chillwithyou.changeofpacecostume")]
 public sealed class SatoneShorts : BaseUnityPlugin {
@@ -19,9 +19,9 @@ public sealed class SatoneShorts : BaseUnityPlugin {
         public Mesh Mesh;
         public Material[] Materials;
     }
-    readonly Model[] models=new Model[7];
-    readonly string[] labels={"原装下装","暖灰短裤","炭灰百褶裙","修身牛仔短裤","企鹅连体睡衣","白蕾丝南瓜裤","雾蓝清凉睡衣"};
-    readonly Button[] buttons=new Button[7];
+    readonly Model[] models=new Model[8];
+    readonly string[] labels={"原装下装","暖灰短裤","炭灰百褶裙","修身牛仔短裤","企鹅连体睡衣","白蕾丝南瓜裤","雾蓝清凉睡衣","森系双层长裙"};
+    readonly Button[] buttons=new Button[8];
     Texture2D denimWeave;
     readonly float[] lap=new float[2], lapVelocity=new float[2];
     Transform[] drapeBones;
@@ -52,10 +52,15 @@ public sealed class SatoneShorts : BaseUnityPlugin {
     PenguinSuit penguin,hoodie;
     ConfigEntry<bool> saturn;
     GameObject topRow;
-    Button originalButton,saturnButton;
-    void ChooseTop(bool enabledTop){
+    ConfigEntry<int> separates;
+    readonly Button[] topButtons=new Button[6];
+    readonly string[] topNames={"原装上衣","土星卫衣","藏青工装","奶白蕾丝内衬","苔绿开衫＋内衬","夜蝶斜肩衫"};
+    GameObject forestRow;
+    int TopIndex {get{return separates.Value>=2?separates.Value:saturn.Value?1:0;}}
+    void ChooseTop(int style){
         Restore();
-        saturn.Value=enabledTop;
+        saturn.Value=style==1;separates.Value=style>=2?style:0;
+        if(style>=2)EnsureBase();
         if(InSuit)selected.Value=SeparateBottom;
         next=0;
         Refresh();
@@ -73,8 +78,10 @@ public sealed class SatoneShorts : BaseUnityPlugin {
         Instance=this;
         var previous=Config.Bind("Clothes","WarmGrayShorts",true,"Previous choice.");
         saturn=Config.Bind("Clothes","SaturnHoodie",false,"Light gray Saturn hoodie for Tee and Polo.");
+        separates=Config.Bind("Clothes","LayeredTop",0,"0 classic, 2 navy workwear, 3 ivory blouse, 4 cardigan and blouse, 5 midnight knit.");
+        if(separates.Value<2 || separates.Value>5)separates.Value=0;
         lastBottom=Config.Bind("Clothes","BeforePenguin",0,"Last separate bottom worn before the penguin suit.");
-        selected=Config.Bind("Clothes","BottomStyle",previous.Value?1:0,"0 jeans, 1 original shorts, 2 skirt, 3 fitted denim shorts, 4 penguin onesie, 5 lace bloomers, 6 summer pajamas (Tee and Polo).");
+        selected=Config.Bind("Clothes","BottomStyle",previous.Value?1:0,"0 jeans, 1 original shorts, 2 skirt, 3 fitted denim shorts, 4 penguin onesie, 5 lace bloomers, 6 summer pajamas, 7 forest skirt (Tee and Polo).");
         if(selected.Value<0 || selected.Value>=models.Length)selected.Value=0;
         innerChoice=Config.Bind("Clothes","SkirtLining",1,"0 pink stripes, 1 graphite safety shorts.");
         if(innerChoice.Value<0 || innerChoice.Value>=innerModels.Length)innerChoice.Value=1;
@@ -88,6 +95,7 @@ public sealed class SatoneShorts : BaseUnityPlugin {
             innerModels[1]=LoadModel("Liner","Satone skirt safety shorts");
             models[1]=LoadModel("shorts-model","Satone curved-waist shorts");
             models[2]=LoadModel("skirt-model","Satone pleated skirt");
+            models[7]=MakeForestSkirt();
             models[5]=LoadModel("Bloomers","Satone lace bloomers");
             models[6]=LoadModel("Bloomers","Summer ruffle shorts");
             var blues=new[]{new Color(.64f,.735f,.87f),new Color(.54f,.64f,.81f),new Color(.78f,.855f,.965f)};
@@ -391,9 +399,112 @@ public sealed class SatoneShorts : BaseUnityPlugin {
         mesh.SetVertices(corrected,0,corrected.Length,MeshUpdateFlags.DontRecalculateBounds);
     }
 
+    const int Around=96,Rows=41;
+    readonly Vector3[] forestPoints=new Vector3[Around*Rows];
+    Matrix4x4 hipBind;
+    Model MakeForestSkirt(){
+        var mesh=new Mesh{name="Satone forest skirt"};mesh.MarkDynamic();
+        var poses=models[2].Mesh.bindposes;hipBind=poses[0];
+        var weights=new BoneWeight[forestPoints.Length];
+        var faces=new[]{new List<int>(),new List<int>(),new List<int>()};
+        for(int i=0;i<weights.Length;i++){
+            weights[i]=new BoneWeight{boneIndex0=0,weight0=1};
+            int r=i/Around,j=i%Around,k=i-j+(j+1)%Around;
+            if(r==0)continue;
+            var f=faces[r<=2?2:r>=37?1:0];
+            f.AddRange(new[]{i,k,k-Around,i,k-Around,i-Around});
+        }
+        mesh.vertices=forestPoints;mesh.bindposes=poses;mesh.boneWeights=weights;mesh.subMeshCount=3;
+        var palette=new[]{new Color(.224f,.205f,.165f),new Color(.395f,.297f,.231f),new Color(.165f,.143f,.119f)};
+        var materials=new Material[3];
+        for(int i=0;i<3;i++){
+            mesh.SetTriangles(faces[i],i);
+            var m=new Material(models[2].Materials[0]);materials[i]=m;m.color=palette[i];
+            if(m.HasProperty("_BaseColor"))m.SetColor("_BaseColor",palette[i]);
+            if(m.HasProperty("_Cull"))m.SetFloat("_Cull",0);
+        }
+        mesh.bounds=new Bounds(new Vector3(0,.68f,0),Vector3.one*2);
+        return new Model{Mesh=mesh,Materials=materials};
+    }
+    // Build a single continuous surface around both leg chains in posed space.
+    // Return to the hip's bind space once, avoiding a second knee deformation.
+    void DrapeForest(){
+        var b=drapeBones;
+        if(!b[0]||!b[3]||!b[4]||!b[5]||!b[7]||!b[8]||!b[9])return;
+        Matrix4x4 root=b[0].localToWorldMatrix*hipBind,inv=root.inverse;
+        Vector3 l=b[3].position,r=b[7].position,h=(l+r)*.5f;
+        Vector3 k=(b[4].position+b[8].position)*.5f,f=(b[5].position+b[9].position)*.5f;
+        Vector3 x=(r-l).normalized,up=root.MultiplyVector(Vector3.up).normalized,z=Vector3.Cross(x,up).normalized;
+        Vector3 thigh=(k-h).normalized,shin=(f-k).normalized;
+        Vector3 front=Vector3.Cross(thigh,x).normalized,lower=Vector3.Cross(shin,x).normalized;
+        float sit=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.83f,.18f,Vector3.Dot(thigh,Vector3.down)));
+        if(sit>.01f && Time.unscaledTime>=nextChair)MeasureSeat(h);
+        float floor=h.y-.085f;
+        if(chair && sit>.01f){var box=chair.bounds;float y=box.min.y+seatHeight+.008f;if(box.SqrDistance(h)<.04f && Mathf.Abs(y-floor)<.055f)floor=y;}
+        Vector3 knees=(b[8].position-b[4].position)*.5f,feet=(b[9].position-b[5].position)*.5f;
+        for(int j=0;j<Around;j++){
+            float a=j*2*Mathf.PI/Around,u=Mathf.Sin(a),v=Mathf.Cos(a);
+            float wave=Mathf.Sin(13*a+.5f*Mathf.Sin(3*a))+.32f*Mathf.Sin(24*a);
+            float rear=sit*Mathf.SmoothStep(0,1,Mathf.InverseLerp(.12f,-.74f,v));
+            Vector3 waist=root.MultiplyPoint3x4(new Vector3(.112f*u,1.050f,.007f+.086f*v));
+            Vector3 hip=h+x*.161f*u+z*.128f*v+up*.025f;
+            float spread=u*(1.45f-.45f*u*u);
+            float fold=wave*(1-.72f*sit);
+            Vector3 side=knees*spread+x*u*(.102f+.009f*fold);
+            // Reserve cloth clearance above both knees, including the valleys between folds.
+            float cap=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.08f,.76f,v));
+            Vector3 knee=k+side+front*v*(.092f+.007f*fold+.018f*cap);
+            Vector3 bend=k+side+lower*v*(.098f+.008f*fold+.012f*cap);
+            Vector3 hem=Vector3.Lerp(k,f,.81f)+Vector3.Lerp(knees,feet,.81f)*spread+x*u*(.146f+.016f*wave)+lower*v*(.14f+.015f*wave)+shin*(.006f*Mathf.Sin(7*a));
+            // Pull the inside of the bend back along the lap before turning down.
+            // Both tangents meet at one control point, instead of reversing at the seat.
+            float radius=Mathf.Min(.40f*(k-h).magnitude,.105f+.041f*rear);
+            Vector3 enter=knee-thigh*radius,exit=bend+shin*radius;
+            Vector3 corner=knee+bend-k-side;
+            corner=Vector3.Lerp((knee+bend)*.5f,corner,sit);
+            corner.y=Mathf.Lerp(corner.y,Mathf.Max(corner.y,floor),rear);
+            enter.y=Mathf.Lerp(enter.y,Mathf.Max(enter.y,floor),rear);
+            for(int i=0;i<Rows;i++){
+                Vector3 p;
+                if(i<=8){float t=i/8f;p=Vector3.Lerp(waist,hip,t)+x*u*.005f*Mathf.Sin(t*Mathf.PI);}
+                else if(i<=18){float t=(i-8)/10f;p=Vector3.Lerp(hip,enter,t);}
+                else if(i<=29){float t=(i-18)/11f;p=Vector3.Lerp(Vector3.Lerp(enter,corner,t),Vector3.Lerp(corner,exit,t),t);}
+                else {float t=(i-29)/11f;p=Vector3.Lerp(exit,hem,t);}
+                if(i>=36){float flare=i==36?.006f:i==37?-.009f:.003f*(i-38);p+=(x*u+lower*v)*(flare+.005f*Mathf.Sin(26*a));}
+                Vector3 local=inv.MultiplyPoint3x4(p);
+                // Keep the waistband under the blouse in hip space even during a forward lean.
+                if(i<=12 && TopIndex>=2){
+                    float high=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.912f,.984f,local.y));
+                    float taper=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.965f,1.05f,local.y));
+                    float rx=.131f-.020f*taper,rz=.099f-.014f*taper;
+                    float dx=local.x/rx,dz=(local.z-.007f)/rz;
+                    float scale=Mathf.Lerp(1,1/Mathf.Max(1,Mathf.Sqrt(dx*dx+dz*dz)),high);
+                    local.x*=scale;local.z=.007f+(local.z-.007f)*scale;
+                }
+                forestPoints[i*Around+j]=local;
+            }
+        }
+        // Smooth the bend along the fabric only; leave the flounce and waist untouched.
+        for(int pass=0;pass<3;pass++)for(int j=0;j<Around;j++){
+            Vector3 prev=forestPoints[6*Around+j];
+            for(int i=7;i<34;i++){
+                int idx=i*Around+j;
+                Vector3 current=forestPoints[idx];
+                forestPoints[idx]=current*.5f+(prev+forestPoints[idx+Around])*.25f;
+                prev=current;
+            }
+        }
+        var m=models[7].Mesh;m.vertices=forestPoints;m.RecalculateNormals();
+    }
+
     void LateUpdate(){
         if(hoodie!=null)hoodie.FitStraps();
-        if(!worn || drapeBones==null || worn.sharedMesh!=models[2].Mesh)return;
+        if(!worn || drapeBones==null)return;
+        if(worn.sharedMesh==models[7].Mesh){
+            if(Time.unscaledTime>=nextRig){drapeBones=worn.bones;nextRig=Time.unscaledTime+.15f;}
+            DrapeForest();return;
+        }
+        if(worn.sharedMesh!=models[2].Mesh)return;
         // LegFit can swap in scaled skin proxies after a costume change.
         if(Time.unscaledTime>=nextRig){
             drapeBones=worn.bones;
@@ -514,8 +625,7 @@ public sealed class SatoneShorts : BaseUnityPlugin {
         worn=null;active=null;original=null;originalMaterials=null;originalBones=null;
     }
     void Refresh(){
-        if(originalButton)originalButton.interactable=InSuit || saturn.Value;
-        if(saturnButton)saturnButton.interactable=InSuit || !saturn.Value;
+        for(int i=0;i<topButtons.Length;i++)if(topButtons[i])topButtons[i].interactable=InSuit || TopIndex!=i;
         for(int i=0;i<buttons.Length;i++)
             if(buttons[i])buttons[i].interactable=i!=selected.Value;
         ShowPage(page);
@@ -542,9 +652,9 @@ public sealed class SatoneShorts : BaseUnityPlugin {
             renderer.updateWhenOffscreen=true;
         }
         SyncLayers();
-        if(selected.Value==2){drapeBones=renderer.bones;TuckTop();}
+        if(selected.Value==2 || selected.Value==7){drapeBones=renderer.bones;TuckTop();if(selected.Value==7)DrapeForest();}
         if(selected.Value==6){hoodie=new PenguinSuit();hoodie.Attach(renderer,false,true);}
-        else if(saturn.Value){hoodie=new PenguinSuit();hoodie.Attach(renderer,true);Logger.LogInfo("Saturn hoodie fitted to "+renderer.transform.parent.name);}
+        else if(TopIndex>0){hoodie=new PenguinSuit();hoodie.Attach(renderer,true,false,TopIndex);Logger.LogInfo(topNames[TopIndex]+" fitted to "+renderer.transform.parent.name);}
         Logger.LogInfo(labels[selected.Value]+" attached to "+renderer.transform.parent.name);
     }
     void TuckTop(){
@@ -647,7 +757,7 @@ public sealed class SatoneShorts : BaseUnityPlugin {
             legLayer=AddLayer((selected.Value==0?cuffModels:legModels)[nextProfile]);
             profile=nextProfile;
         }
-        if(selected.Value==2){
+        if(selected.Value==2 || selected.Value==7){
             bool added=!innerLayer;
             if(added)innerLayer=AddLayer(innerModels[innerChoice.Value]);
             if((added || layerChanged || (longSock!=null && lastLong!=longSock.Value)) && innerChoice.Value==0){
@@ -676,8 +786,8 @@ public sealed class SatoneShorts : BaseUnityPlugin {
     readonly string[] tabNames={"上衣","下装","袜子","鞋子"};
     readonly string[] groups={"TopSelector","BottomSelector","BottomSelectorMore","SkirtLining",
         "SockSelector0","SockSelector1","SockSelector2","SockSelector3",
-        "ShoeSelector","ShoeSelectorMore","ShoeSelectorLast"};
-    readonly int[] pages={0,1,1,1,2,2,2,2,3,3,3};
+        "ShoeSelector","ShoeSelectorMore","ShoeSelectorLast","ForestTops"};
+    readonly int[] pages={0,1,1,1,2,2,2,2,3,3,3,0};
     readonly Button[] tabs=new Button[4];
     readonly List<Button> nativeButtons=new List<Button>();
     GameObject tabRow;
@@ -688,7 +798,7 @@ public sealed class SatoneShorts : BaseUnityPlugin {
     void ExitSuit(){
         if(InSuit)Pick(SeparateBottom);
     }
-    void ChooseSuit(int index){
+    void EnsureBase(){
         var type=Type.GetType("ChangeOfPaceCostume.CostumeButtonsInjector, ChangeOfPaceCostume",true);
         var service=type.GetField("_costumeService",StaticMembers).GetValue(null);
         var flags=BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic;
@@ -697,6 +807,9 @@ public sealed class SatoneShorts : BaseUnityPlugin {
         if(!skin.StartsWith("Tee_") && !skin.StartsWith("Polo_")){
             service.GetType().GetMethod("ChangeCostume",flags).Invoke(service,new[]{Enum.Parse(prop.PropertyType,"Tee_1")});
         }
+    }
+    void ChooseSuit(int index){
+        EnsureBase();
         if(!InSuit)lastBottom.Value=selected.Value;
         Pick(index);
     }
@@ -711,7 +824,7 @@ public sealed class SatoneShorts : BaseUnityPlugin {
         }
         for(int i=0;i<groups.Length;i++){
             var group=host.Find(groups[i]);
-            if(group)group.gameObject.SetActive(pages[i]==page && (i!=3 || selected.Value==2));
+            if(group)group.gameObject.SetActive(pages[i]==page && (i!=3 || selected.Value==2 || selected.Value==7));
         }
         LayoutRebuilder.MarkLayoutForRebuild((RectTransform)host);
     }
@@ -758,17 +871,19 @@ public sealed class SatoneShorts : BaseUnityPlugin {
                     if(i==4 || i==6)continue;
                     int style=i;
                     var button=(Button)create.Invoke(null,new object[]{holder,"Bottom"+i,36f,16,labels[i],true,new Color(.16f,.20f,.26f,.96f),Color.white,new Color(.40f,.52f,.59f)});
-                    button.onClick.AddListener(delegate{Pick(style);});
+                    button.onClick.AddListener(delegate{if(style==7)EnsureBase();Pick(style);});
                     buttons[i]=button;
                 }
                 var tops=(Transform)type.GetMethod("CreateHorizontalRow",StaticMembers).Invoke(null,new object[]{host,"TopSelector",38f});
                 topRow=tops.gameObject;
                 tops.SetAsFirstSibling();
-                for(int i=0;i<2;i++){
-                    bool custom=i==1;
-                    var button=(Button)create.Invoke(null,new object[]{tops,"TopStyle"+i,36f,16,custom?"浅灰土星连帽卫衣":"原装上衣",true,new Color(.19f,.24f,.32f,.96f),Color.white,new Color(.40f,.52f,.59f)});
-                    button.onClick.AddListener(delegate{ChooseTop(custom);});
-                    if(custom)saturnButton=button;else originalButton=button;
+                var forest=(Transform)type.GetMethod("CreateHorizontalRow",StaticMembers).Invoke(null,new object[]{host,"ForestTops",38f});
+                forestRow=forest.gameObject;
+                for(int i=0;i<topButtons.Length;i++){
+                    int style=i;
+                    var button=(Button)create.Invoke(null,new object[]{i<3?tops:forest,"TopStyle"+i,36f,16,topNames[i],true,new Color(.19f,.24f,.32f,.96f),Color.white,new Color(.40f,.52f,.59f)});
+                    button.onClick.AddListener(delegate{ChooseTop(style);});
+                    topButtons[i]=button;
                 }
                 var lining=(Transform)type.GetMethod("CreateHorizontalRow",StaticMembers).Invoke(null,new object[]{host,"SkirtLining",38f});
                 innerRow=lining.gameObject;
@@ -795,7 +910,7 @@ public sealed class SatoneShorts : BaseUnityPlugin {
                 Arrange();
                 Refresh();
                 Logger.LogInfo("Wardrobe tabs ready, native count="+nativeButtons.Count);
-            }catch{ReleaseMenu();if(topRow)Destroy(topRow);Destroy(row);if(moreBottoms)Destroy(moreBottoms);if(innerRow)Destroy(innerRow);row=null;innerRow=null;throw;}
+            }catch{ReleaseMenu();if(forestRow)Destroy(forestRow);if(topRow)Destroy(topRow);Destroy(row);if(moreBottoms)Destroy(moreBottoms);if(innerRow)Destroy(innerRow);row=null;innerRow=null;throw;}
             return;
         }
     }
@@ -826,7 +941,7 @@ public sealed class SatoneShorts : BaseUnityPlugin {
     void OnDestroy(){
         ReleaseMenu();
         Restore();
-        if(topRow)Destroy(topRow);
+        if(forestRow)Destroy(forestRow);if(topRow)Destroy(topRow);
         if(row)Destroy(row);if(moreBottoms)Destroy(moreBottoms);
         if(innerRow)Destroy(innerRow);
         if(stripeTexture)Destroy(stripeTexture);
@@ -843,3 +958,9 @@ public sealed class SatoneShorts : BaseUnityPlugin {
         Instance=null;
     }
 }
+
+
+
+
+
+
