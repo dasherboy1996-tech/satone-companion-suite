@@ -8,7 +8,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Rendering;
 
-[BepInPlugin("local.satone.shorts","Satone shorts fitting","0.11.3")]
+[BepInPlugin("local.satone.shorts","Satone shorts fitting","0.11.4")]
 [DefaultExecutionOrder(30500)]
 [BepInDependency("com.chillwithyou.changeofpacecostume")]
 public sealed class SatoneShorts : BaseUnityPlugin {
@@ -76,6 +76,7 @@ public sealed class SatoneShorts : BaseUnityPlugin {
 
     void Awake(){
         Instance=this;
+        Logger.LogInfo("[WardrobeDiag] Awake id="+GetInstanceID()+" source="+System.IO.Path.GetFileName(Info.Location));
         var previous=Config.Bind("Clothes","WarmGrayShorts",true,"Previous choice.");
         saturn=Config.Bind("Clothes","SaturnHoodie",false,"Light gray Saturn hoodie for Tee and Polo.");
         separates=Config.Bind("Clothes","LayeredTop",0,"0 classic, 2 navy workwear, 3 ivory blouse, 4 cardigan and blouse, 5 midnight knit.");
@@ -104,7 +105,8 @@ public sealed class SatoneShorts : BaseUnityPlugin {
                 if(m.HasProperty("_BaseColor"))m.SetColor("_BaseColor",blues[i]);
             }
             models[3]=LoadModel("Denim","Satone fitted denim shorts");
-        }catch(Exception e){Logger.LogError("Could not load shorts: "+e);enabled=false;}
+            Logger.LogInfo("[WardrobeDiag] Models ready");
+        }catch(Exception e){Logger.LogError("[WardrobeDiag] Could not load shorts: "+e);enabled=false;}
     }
     Model LoadModel(string resource,string meshName){
         var shader=Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard");
@@ -850,22 +852,53 @@ public sealed class SatoneShorts : BaseUnityPlugin {
         if(tabRow)Destroy(tabRow);
         tabRow=null;
     }
+    string lastPanelState;
+    void ReportPanel(string state){
+        if(lastPanelState==state)return;
+        lastPanelState=state;
+        Logger.LogInfo("[WardrobeDiag] "+state);
+    }
+    void ResetPanel(){
+        ReleaseMenu();
+        foreach(var obj in new[]{forestRow,topRow,row,moreBottoms,innerRow})if(obj)Destroy(obj);
+        forestRow=topRow=row=moreBottoms=innerRow=null;
+    }
     void BuildPanel(){
+        Transform host=null;
+        int views=0,sections=0,score=0;
         foreach(var scroll in Resources.FindObjectsOfTypeAll<ScrollRect>()){
-            if(scroll.name!="DecorationScrollView" || !scroll.gameObject.scene.IsValid() || !scroll.content)continue;
-            var host=scroll.content.Find("CostumeSection");if(!host)continue;
-            var type=Type.GetType("ChangeOfPaceCostume.CostumeButtonsInjector, ChangeOfPaceCostume",true);
-            nativeButtons.Clear();
-            foreach(Transform child in host){
-                if(!child.name.StartsWith("Btn_"))continue;
-                var native=child.GetComponent<Button>();
-                if(native)nativeButtons.Add(native);
+            if(scroll.name!="DecorationScrollView" || !scroll.gameObject.scene.IsValid())continue;
+            views++;
+            if(!scroll.content)continue;
+            foreach(Transform section in scroll.content){
+                if(section.name!="CostumeSection")continue;
+                sections++;
+                int count=0;
+                foreach(Transform child in section)
+                    if(child.name.StartsWith("Btn_") && child.GetComponent<Button>())count++;
+                if(count==0)continue;
+                int rank=count+(scroll.gameObject.activeInHierarchy?100:0)+(section.gameObject.activeInHierarchy?200:0);
+                if(rank>score){score=rank;host=section;}
             }
-            if(nativeButtons.Count==0)return;
+        }
+        if(!host){
+            ReportPanel("Waiting views="+views+" sections="+sections+" usable buttons=0");
+            return;
+        }
+        if(row && tabRow && topRow && forestRow && moreBottoms && innerRow &&
+           row.transform.parent==host && tabRow.transform.parent==host)return;
+        if(row || tabRow || nativeButtons.Count>0)ResetPanel();
+        ReportPanel("Binding section="+host.GetInstanceID()+" scene="+host.gameObject.scene.name);
+        var type=Type.GetType("ChangeOfPaceCostume.CostumeButtonsInjector, ChangeOfPaceCostume",true);
+        foreach(Transform child in host){
+            if(!child.name.StartsWith("Btn_"))continue;
+            var native=child.GetComponent<Button>();
+            if(native)nativeButtons.Add(native);
+        }
+        try{
             var holder=(Transform)type.GetMethod("CreateHorizontalRow",StaticMembers).Invoke(null,new object[]{host,"BottomSelector",38f});
             row=holder.gameObject;holder.SetAsFirstSibling();
             var create=type.GetMethod("CreateTmpButton",StaticMembers);
-            try{
                 for(int i=0;i<buttons.Length;i++){
                     if(i==3){holder=(Transform)type.GetMethod("CreateHorizontalRow",StaticMembers).Invoke(null,new object[]{host,"BottomSelectorMore",38f});moreBottoms=holder.gameObject;holder.SetSiblingIndex(row.transform.GetSiblingIndex()+1);}
                     if(i==4 || i==6)continue;
@@ -910,19 +943,20 @@ public sealed class SatoneShorts : BaseUnityPlugin {
                 Arrange();
                 Refresh();
                 Logger.LogInfo("Wardrobe tabs ready, native count="+nativeButtons.Count);
-            }catch{ReleaseMenu();if(forestRow)Destroy(forestRow);if(topRow)Destroy(topRow);Destroy(row);if(moreBottoms)Destroy(moreBottoms);if(innerRow)Destroy(innerRow);row=null;innerRow=null;throw;}
-            return;
-        }
+        }catch{ResetPanel();throw;}
     }
+    bool firstFrame=true;
     void Update(){
-        if(!row && Time.unscaledTime>=menuCheck){
+        if(firstFrame){firstFrame=false;Logger.LogInfo("[WardrobeDiag] First Update id="+GetInstanceID());}
+        if(Time.unscaledTime>=menuCheck){
             menuCheck=Time.unscaledTime+3;
-            try{BuildPanel();}catch(Exception e){Logger.LogWarning(e.GetBaseException().Message);menuCheck+=10;}
-        }
-        if(tabRow && Time.unscaledTime>=menuCheck){
-            menuCheck=Time.unscaledTime+1;
-            var shoe=tabRow.transform.parent.Find("ShoeSelector");
-            if(shoe && shoe.GetSiblingIndex()<tabRow.transform.GetSiblingIndex())Arrange();
+            try{
+                BuildPanel();
+                if(tabRow){
+                    var shoe=tabRow.transform.parent.Find("ShoeSelector");
+                    if(shoe && shoe.GetSiblingIndex()<tabRow.transform.GetSiblingIndex())Arrange();
+                }
+            }catch(Exception e){Logger.LogError("[WardrobeDiag] Panel failure: "+e);menuCheck+=7;}
         }
         if(worn && (!worn.enabled || !worn.gameObject.activeInHierarchy ||
             worn.sharedMesh!=(active==null?original:active.Mesh)))Restore();
@@ -937,8 +971,10 @@ public sealed class SatoneShorts : BaseUnityPlugin {
             break;
         }
     }
-    void OnDisable(){Restore();}
+    void OnEnable(){Logger.LogInfo("[WardrobeDiag] Enabled id="+GetInstanceID());}
+    void OnDisable(){Logger.LogInfo("[WardrobeDiag] Disabled id="+GetInstanceID());Restore();}
     void OnDestroy(){
+        Logger.LogInfo("[WardrobeDiag] Destroyed id="+GetInstanceID());
         ReleaseMenu();
         Restore();
         if(forestRow)Destroy(forestRow);if(topRow)Destroy(topRow);
@@ -955,7 +991,7 @@ public sealed class SatoneShorts : BaseUnityPlugin {
             Destroy(model.Mesh);
             foreach(var material in model.Materials)if(material)Destroy(material);
         }
-        Instance=null;
+        if(Instance==this)Instance=null;
     }
 }
 
