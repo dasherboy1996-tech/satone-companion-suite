@@ -24,7 +24,7 @@ $references += @('Assembly-CSharp','netstandard','DOTween','UnityEngine','UnityE
     'UnityEngine.AudioModule','UnityEngine.AnimationModule','UnityEngine.IMGUIModule',
     'UnityEngine.InputLegacyModule','UnityEngine.TextRenderingModule','UnityEngine.UnityWebRequestModule',
     'UnityEngine.UnityWebRequestWWWModule','UnityEngine.ScreenCaptureModule','UnityEngine.ImageConversionModule',
-    'UnityEngine.PhysicsModule','UnityEngine.UI','UnityEngine.UIModule','System.Net.Http') | ForEach-Object { Join-Path $managed "$_.dll" }
+    'UnityEngine.PhysicsModule','UnityEngine.UI','UnityEngine.UIModule','VContainer','System.Net.Http') | ForEach-Object { Join-Path $managed "$_.dll" }
 foreach ($path in @($compiler) + $references) {
     if (!(Test-Path -LiteralPath $path -PathType Leaf)) { throw "Missing dependency: $path" }
 }
@@ -38,6 +38,7 @@ function Build-Plugin([string]$name, [string[]]$additionalFiles = @(), [string[]
 }
 
 Build-Plugin LegFit
+Build-Plugin SatoneLocationSwitch @('LocationSwitchLogic.cs')
 Build-Plugin SatoneActionPreview -options @("/resource:$source\action-preview.tsv,satone-action-index")
 $preview = "/reference:$output\SatoneActionPreview.dll"
 Build-Plugin CallCameraBridge @('CallGaze.cs','CallSessionFix.cs','CallVideoInteraction.cs') @($preview)

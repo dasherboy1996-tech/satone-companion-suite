@@ -2,9 +2,15 @@
 
 面向 Windows Steam 版《放松时光：与你共享 Lo-Fi 故事》的非官方模组套件。聪音可以读到游戏状态、参与房间互动、用语音或摄像头和你通话，也可以通过已有 Coopanion 框架在手机上聊天。
 
-## 公告栏
+## 聪音的更衣室 · 圣诞雪夜 v0.8.0
 
-> 这应该是最近最后一次更新，下次更新就得到官方dlc发布吧。
+- **圣夜雪绒 · Noel**：圣诞短外套配黑色腰带与金扣，可与冬森驯鹿和鹿角搭配。
+- **叛逆少女**：露脐黑背心、落肩皮衣＋背心、银链百褶裙、菱格渔网袜和系带骑士长靴可分选搭配。
+- **冬森驯鹿 · Fawn**：可可色百褶下装与独立鹿角头饰，鹿角会避让其他帽子类装饰。
+- **衣架**：装饰面板新增「衣架」页，可保存五套穿搭并一键换上；覆盖既有格位时需在四秒内再次确认。
+- **位置固定与同步学习**：My Pace 模式下点击左上角「聪音位置」或按 `Ctrl+Shift+F6`，可把聪音固定到书桌、床或楼梯间；专注计时中优先执行所在位置的学习动作。
+
+[下载 Windows 版](https://github.com/dasherboy1996-tech/satone-companion-suite/releases/tag/v0.8.0) · [安装与升级](docs/衣装扩展.md)
 
 ## 聪音的更衣室 · 夜蝶与森语 v0.7.0
 
@@ -48,7 +54,7 @@
 
 安装包在 [GitHub Releases](https://github.com/dasherboy1996-tech/satone-companion-suite/releases) 的版本附件中。仓库目录提供源码和说明。
 
-已验证的开发环境为 Windows x64、Steam build **26941692**、BepInEx **5.4.23.6** 和 AIChat **1.11.0**。从各自项目取得依赖。[Steam 游戏页](https://store.steampowered.com/app/3548580/) · [BepInEx](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6) · [AIChat](https://github.com/qzrs777/AIChat/releases/tag/1.11.0)
+已验证的开发环境为 Windows x64、Steam build **27492737**、BepInEx **5.4.23.6** 和 AIChat **1.11.0**。从各自项目取得依赖。[Steam 游戏页](https://store.steampowered.com/app/3548580/) · [BepInEx](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6) · [AIChat](https://github.com/qzrs777/AIChat/releases/tag/1.11.0)
 
 1. 退出游戏，备份存档及游戏目录的 `BepInEx/plugins`、`BepInEx/config`。在 Steam 的「已安装文件 → 浏览」可以打开游戏目录。
 2. 安装 BepInEx x64 和 AIChat。把 AIChat 随附的 `AIChat.dll`、`Newtonsoft.Json.dll` 放进 `BepInEx/plugins/AIChat`。
