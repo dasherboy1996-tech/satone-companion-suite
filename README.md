@@ -1,10 +1,22 @@
-# 零点之前 · 跨年演出试玩版 0.7.3
+# 零点之前 · 跨年演出试玩版 0.7.4
 
-[下载 Windows 试玩包](https://github.com/dasherboy1996-tech/satone-companion-suite/raw/refs/heads/midnight-demo/Satone-Midnight-Demo-0.7.3.zip)
+[下载 Windows 试玩包](https://github.com/dasherboy1996-tech/satone-companion-suite/raw/refs/heads/midnight-demo/Satone-Midnight-Demo-0.7.4.zip)
 
 适用于 Windows Steam 版《放松时光：与你共享 Lo-Fi 故事》。这是独立的非官方测试分支，含中文对白、日语合成配音、金鱼浴衣、车内与夜海场景。无需等到跨年当天。
 
+## 这一版改了什么
+
+- 普通对白音量下调约 27%，告白时保持音乐音量。
+- 调整室内扶镜前的前倾和目光过渡，看烟花时加入肩颈、呼吸和视线变化。
+- 重建海滩人群、营火、岸边灯串和坐石。
+- 追问优先使用游戏原生选项，六秒内不点就静静看完烟花。
+
+**旧版提醒**　Windows Defender 曾对 0.7.3 下载包报警，原因尚未确认。请勿恢复已隔离的文件或关闭防护。如果新版也被拦截，请停止安装并反馈检测名称和文件名。
+
 ## 安装与回退
+
+升级前请单独保留自己的 `bgm.mp3`。新版不需要一次性标记，也不会自动播放或保存演出截图。
+
 
 1. 先安装 [BepInEx 5 x64](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6) 和 [Change of Pace 换衣前置 1.7.7](https://github.com/fragule-hub/Chill-with-You-Lo-Fi-Story---Change-of-Pace---Costume-Mod/releases)。已经装好圣诞更衣室的玩家可沿用原前置。
 2. 退出游戏，备份 BepInEx/plugins、BepInEx/config 及游戏存档。若已装更新的更衣室，请先把旧的 SatoneShorts、SatoneShoeFitting、MidnightOnce 文件夹移到游戏目录外。测试包包含浴衣版更衣室 0.15.1 和鞋履 1.1.2，避免同一插件重复加载。
