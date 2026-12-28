@@ -1,6 +1,6 @@
-# 零点之前 · 跨年演出 0.8.0
+# 零点之前 · 跨年演出 0.8.1
 
-[下载 Windows 演出包](https://github.com/dasherboy1996-tech/satone-companion-suite/raw/refs/heads/midnight-demo/Satone-Midnight-Demo-0.8.0.zip) · [查看 SHA-256 校验值](https://github.com/dasherboy1996-tech/satone-companion-suite/blob/midnight-demo/SHA256SUMS)
+[下载 Windows 演出包](https://github.com/dasherboy1996-tech/satone-companion-suite/raw/refs/heads/midnight-demo/Satone-Midnight-Demo-0.8.1.zip) · [查看 SHA-256 校验值](https://github.com/dasherboy1996-tech/satone-companion-suite/blob/midnight-demo/SHA256SUMS)
 
 适用于 Windows Steam 版《放松时光：与你共享 Lo-Fi 故事》。这是独立的非官方演出分支，包含中文对白、日语合成配音、金鱼浴衣、车内与夜海场景。
 
@@ -23,20 +23,20 @@
 进入房间，等角色加载完成后单按 **F8**（部分笔记本需按 Fn + F8），选择「从头开始」或「十秒倒数」。启动后至少等 14 秒。手动播放不会消耗自动演出次数。
 
 - 「车转海」有约四秒黑屏，伴随脚步和放下摄像头的声音。
-- 手动播放时可以暂停。按 F8 返回选段，再按一次关闭菜单。
+- 手动播放时，把鼠标移到画面顶部可暂停、继续或重播。按 F8 返回选段，再按一次关闭菜单。
 - 结尾有六秒追问时间，保持不操作也能看完。
 
 ## 本次更新
 
-- 床边和楼梯间的开场镜头跟随聪音起身，改善室内和车内转头的衔接。
-- 海边对话增加看向镜头的动作。取消鼓掌，保留自然坐姿和烟花。
-- 修正夜海换装时鞋子未切换为木屐的问题。调整演出中的换装和返回房间时的穿搭恢复逻辑。
+- F8 面板采用深紫圆角背景和青粉色描边。可以从头观看，也可以从扶镜头、车内、车转海、海边、十秒倒数和谢幕六个片段开始。
+- 面板显示电脑本地时间、自动开演状态和预计开场时间。用右下角开关设置自动对时，按 F8、Esc 或点击右上角的关闭按钮返回。
+- 播放时自动收起章节和控制按钮。保留原来的零点同步、金鱼浴衣、木屐与房间穿搭恢复逻辑。
 
 ## 安装、升级和回退
 
 1. 先安装 [BepInEx 5 x64](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6) 和 [Change of Pace 换衣前置 1.7.7](https://github.com/fragule-hub/Chill-with-You-Lo-Fi-Story---Change-of-Pace---Costume-Mod/releases)。
 2. 退出游戏，备份 `BepInEx/plugins`、`BepInEx/config` 和游戏存档。单独保留自己添加的 `bgm.mp3`。
-3. **从原版 0.7.4 演出包升级**，若配套更衣室和鞋履均未改动，只需替换 `BepInEx/plugins/MidnightOnce/MidnightOnce.dll`。
+3. **从 0.7.4 或 0.8.0 演出包升级**，若配套更衣室和鞋履均未改动，只需替换 `BepInEx/plugins/MidnightOnce/MidnightOnce.dll`。
 4. **全新安装或已有其他版本的更衣室**，请先将已有的 `SatoneShorts`、`SatoneShoeFitting` 和 `MidnightOnce` 插件文件夹移至游戏目录外，再将压缩包内的 `BepInEx` 文件夹合并到游戏根目录。演出包沿用浴衣版更衣室 0.15.1 和鞋履 1.1.2，避免同时加载多份同名插件。
 5. 配乐可选。将自己有权使用的本地 MP3 命名为 `bgm.mp3`，放在 `BepInEx/plugins/MidnightOnce/`。包内不含背景音乐，无配乐也能播放。
 6. 回退时先退出游戏，移走上述三个插件文件夹，恢复备份的插件和配置。
