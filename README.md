@@ -1,26 +1,34 @@
-# 零点之前 · 跨年演出 0.8.2
+# 零点之前 · 跨年演出 0.8.3
 
-[下载 Windows 完整包 · 演出与更衣室](https://github.com/dasherboy1996-tech/satone-companion-suite/raw/refs/heads/midnight-demo/Satone-Midnight-Demo-0.8.2.zip) · [查看 SHA-256 校验值](https://github.com/dasherboy1996-tech/satone-companion-suite/blob/midnight-demo/SHA256SUMS)
+[下载 Windows 完整包 · 演出、新版衣橱与位置切换](https://github.com/dasherboy1996-tech/satone-companion-suite/raw/refs/heads/midnight-demo/Satone-Midnight-Demo-0.8.3.zip) · [查看 SHA-256 校验值](https://github.com/dasherboy1996-tech/satone-companion-suite/blob/midnight-demo/SHA256SUMS)
 
 > [!TIP]
-> **想让喜欢的歌在零点烟花绽放时刚好唱到副歌？** 建议选一首在 **03:17** 左右开始铺垫、**03:27** 左右进入高潮的歌，烟花后再留一段尾声。
+> **最推荐的配乐是《打上花火》。** 从海边的静夜到零点的第一朵烟花，这首歌最贴合这段演出的氛围。
 >
-> 配乐可选，包内未附歌曲。请在**安装完成后、启动游戏前**，将自己有权使用的 MP3 放到游戏目录下的 `BepInEx/plugins/MidnightOnce/bgm.mp3`。如果游戏已经打开，放好后请重启。演出会自动播放配乐，无需在倒数时手动按播放。
+> 配乐完全可选，不配音乐也能看完整场演出。这里只推荐曲名，不提供歌曲文件或获取链接。若已有自己有权使用的 MP3，请在**安装完成后、启动游戏前**放入 `BepInEx/plugins/MidnightOnce/bgm.mp3`。游戏已打开时请重启。演出会自动播放配乐。
 
 适用于 Windows Steam 版《放松时光：与你共享 Lo-Fi 故事》。这是独立的非官方演出分支，包含中文对白、日语合成配音、金鱼浴衣、车内与夜海场景。
 
-## 先看这里
+## 0.8.3 更新公告
 
-本版同时更新演出和更衣室。**升级请替换下方列出的三个插件文件夹**，仅换演出 DLL 会沿用原来的衣服。F8 用于演出，日常换装请打开「切换心情」的换衣界面。
+这次补齐了 0.8.2 漏装的新版衣橱界面。**请下载上方 0.8.3 完整包**，升级时一并安装位置和界面插件。进入房间后，屏幕左上方会出现三个圆形按钮，演出期间自动隐藏。
+
+| 按钮 | 可以做什么 |
+| --- | --- |
+| 定位 | 在 My Pace 模式下切换书桌、床边和楼梯间，也可以固定位置或切换同步学习。 |
+| 衣服 | 打开新版衣橱，取代旧版换衣面板。上次停在「鞋子」，下次打开仍是「鞋子」。 |
+| 爱心 | 选择「零点之前 · 跨年彩排」打开选段面板，仍可直接按 F8。聊天、日常计划和共度手记仅在另装对应组件后显示。 |
+
+## 衣橱里有什么
 
 | 新增搭配 | 去哪里找 |
 | --- | --- |
-| 黑白女仆 | 上衣选泡袖衫，下装可选长裙或短裙。可配褶边发箍、花边白膝袜和漆黑玛丽珍。 |
-| 夜白 | 上衣选斜肩衫，下装选斜裁裙。头饰区可选银耳坠。 |
-| 绛梅 | 上衣页点「绛梅 · 旗袍」可搭配整套。盘扣衫和开衩长裙也能分选。鞋子页提供灰绿、深酒红和米杏三色宽跟鞋，袜子页可选花边短袜。 |
+| 黑白女仆 | 上装选泡袖衫，下装可选长裙或短裙。可配褶边发箍、花边白膝袜和漆黑玛丽珍。 |
+| 夜白 | 上装选斜肩衫，下装选斜裁裙。头饰页可选银耳坠。 |
+| 绛梅 | 套装页点「绛梅 · 旗袍」可搭配整套。盘扣衫和开衩长裙也能分选。鞋子页提供灰绿、深酒红和米杏三色宽跟鞋，袜子页可选花边短袜。 |
 | 金鱼浴衣 | 保留浴衣上衣、腰带、浴衣长裙、樱花簪及桐木屐，演出时自动换装。 |
 
-保留此前的日常服装、圣夜雪绒、冬森驯鹿和叛逆少女。更衣室版本为 0.23.4，鞋履插件为 1.1.2，演出版本为 0.8.2。鞋履插件版本号未变，配套模型和绑定数据已更新。
+保留此前的日常服装、圣夜雪绒、冬森驯鹿和叛逆少女。新版界面为 1.0.5，位置组件为 0.1.0，更衣室版本为 0.23.4，鞋履插件为 1.1.2，演出版本为 0.8.3。鞋履插件版本号未变，配套模型和绑定数据已更新。
 
 ## 跨年当天怎么看
 
@@ -48,10 +56,10 @@
 
 1. 先安装 [BepInEx 5 x64](https://github.com/BepInEx/BepInEx/releases/tag/v5.4.23.6) 和 [Change of Pace 换衣前置 1.7.7](https://github.com/fragule-hub/Chill-with-You-Lo-Fi-Story---Change-of-Pace---Costume-Mod/releases)。
 2. 退出游戏，备份 `BepInEx/plugins`、`BepInEx/config` 和游戏存档。单独保留自己添加的 `bgm.mp3`。
-3. 在游戏的 `BepInEx/plugins` 目录中，将已有的 SatoneShorts、SatoneShoeFitting、MidnightOnce 三个文件夹移到游戏目录外备份。全新安装可跳过。请勿把旧版 DLL 的备份留在 plugins 的子目录里。
-4. 将压缩包内的 BepInEx 文件夹合并到游戏根目录。检查 BepInEx/plugins/SatoneShorts/SatoneShorts.dll 等文件没有多嵌套一层。需要保留的自选配乐可以放回新版目录。
-5. 重启游戏。若看不到新服装，可先在 BepInEx/LogOutput.log 中搜索 Satone shorts fitting 0.23.4，检查前置是否完整、是否仍加载旧版或出现同名插件冲突。
-6. 回退时先退出游戏，移走上述三个新版插件文件夹，恢复备份的插件和配置。
+3. 升级时，把 `BepInEx/plugins` 中已有的 `SatoneShorts`、`SatoneShoeFitting`、`MidnightOnce` 三个文件夹，以及 `SatoneSatinUI.dll`、`SatoneLocationSwitch.dll` 两个文件移到游戏目录外备份。装过其他整合包的玩家请同时检查子目录，避免同名插件重复加载。全新安装可跳过这一步。
+4. 将压缩包内的 `BepInEx` 文件夹合并到游戏根目录。确认能找到 `BepInEx/plugins/SatoneSatinUI.dll`，并把原有的自选配乐放回新版目录。
+5. 重启游戏，等角色加载完成，打开左上角的衣服按钮。若没有新版界面或衣物，请在 `BepInEx/LogOutput.log` 搜索 `Satone Satin UI 1.0.5`、`Satone Location Switch 0.1.0`、`Satone shorts fitting 0.23.4` 和 `Midnight Rehearsal 0.8.3`，检查前置和重复安装情况。
+6. 回退时先退出游戏，移走本版的三个插件文件夹和两个独立 DLL，再恢复备份的插件和配置。
 
 ## 背景音乐（可选）
 
@@ -75,7 +83,7 @@
 
 ## 测试与反馈
 
-已通过模拟时间、服装资源与鞋履绑定检查。尚未完成新版游戏内逐套试穿，也未在实际跨年时刻验证。反馈时请注明游戏版本、起始场景、播放方式和出问题时的台词。如需附上 `BepInEx/plugins/MidnightOnce/show.log`，请只截取相关时段并先检查个人信息。
+已检查模拟时间、插件接口和安装包内容。本版尚未在游戏中逐项实测，也未在实际跨年时刻验证。反馈时请注明游戏版本、起始场景、播放方式和出问题时的台词。如需附上 `BepInEx/plugins/MidnightOnce/show.log`，请只截取相关时段并先检查个人信息。
 
 ## 音效
 
